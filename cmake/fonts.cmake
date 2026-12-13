@@ -1,0 +1,11 @@
+function(embed_font name path)
+    file(READ "${path}" bytes HEX)
+    string(REGEX REPLACE "(................................)" "\\1\n" bytes "${bytes}")
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${bytes}")
+    file(APPEND "${OUTPUT}" "static unsigned char ${name}[] = {\n${bytes}\n};\n")
+endfunction()
+
+file(WRITE "${OUTPUT}" "")
+embed_font(interRegular Inter-Regular.ttf)
+embed_font(interBold Inter-SemiBold.ttf)
+embed_font(icons icons/fa-solid-900.ttf)

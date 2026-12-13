@@ -1,0 +1,12 @@
+build/
+out/
+.vs/
+.idea/
+.gradle/
+.cxx/
+local.properties
+*.user
+*.xcuserstate
+xcuserdata/
+imgui.ini
+.DS_Store
