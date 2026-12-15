@@ -2,11 +2,14 @@
 
 Dear ImGui menu shell in C++17. Controls only change local UI state. No game connection or saved settings.
 
+![Light-blue and charcoal menu](docs/menu.png)
+
 ## Windows
 
 Double-click `preview.cmd` with Visual Studio's C++ desktop and CMake tools installed. Close the preview before rebuilding. The first clean build downloads Dear ImGui v1.91.9b.
 
-- Drag the blue header to move the menu.
+- Open `build/windows/MenuShell.slnx` in Visual Studio after the first build. Press F5 to run MenuPreview.
+- Drag the title bar to move the menu.
 - Tap the arrow to collapse it. Tap the gamepad to reopen after closing.
 - Swipe or scroll inside the menu on short screens.
 
@@ -18,6 +21,8 @@ Double-click `preview.cmd` with Visual Studio's C++ desktop and CMake tools inst
 | Colors and icons | [theme.hpp](src/theme.hpp) |
 | Controls on each tab | [pages.cpp](src/pages.cpp) |
 | Initial values | [menu.hpp](include/shell/menu.hpp) |
+
+To add a control, give it a field in `shell::Options` and bind it in `Menu::page()`. Your app can read `menu.options` after `menu.draw()`. Keep app logic outside the rendering code.
 
 ## Mobile examples
 
