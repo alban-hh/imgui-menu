@@ -69,6 +69,11 @@ void exercise(ImVec2 size, ImVec2 start, ImVec2 end, float scale, float density,
     const float tabY = panel.Min.y + 64 * scale;
     gesture({panel.Min.x + panel.GetWidth() / 8, tabY});
     require(menu.tab == shell::Tab::ESP, "ESP tap failed");
+    if (source == ImGuiMouseSource_Mouse) {
+        gesture({panel.Max.x - 80, panel.Min.y + 185});
+        gesture({panel.Max.x - 80, panel.Min.y + 274});
+        require(menu.options.boxStyle == 1, "Dropdown selection failed");
+    }
     gesture({panel.Min.x + panel.GetWidth() * 3 / 8, tabY});
     require(menu.tab == shell::Tab::Aimbot, "Aimbot tap failed");
 
@@ -100,6 +105,11 @@ void exercise(ImVec2 size, ImVec2 start, ImVec2 end, float scale, float density,
     }
 
     const auto current = visibleWindow("##Menu");
+    const ImVec2 fold(current.Min.x + 22 * scale, current.Min.y + 22 * scale);
+    gesture(fold);
+    require(visibleWindow("##Menu").GetHeight() <= 45 * scale, "Collapse failed");
+    gesture(fold);
+    require(visibleWindow("##Menu").GetHeight() > 45 * scale, "Expand failed");
     gesture({current.Max.x - 22 * scale, current.Min.y + 22 * scale});
     gesture(visibleWindow("##Launcher").GetCenter());
     visibleWindow("##Menu");
@@ -110,6 +120,8 @@ void exercise(ImVec2 size, ImVec2 start, ImVec2 end, float scale, float density,
 int main() {
     IMGUI_CHECKVERSION();
     exercise({900, 600}, {}, {}, 1, 1, ImGuiMouseSource_Mouse);
+    exercise({320, 568}, {}, {}, 1, 2);
+    exercise({667, 356}, {}, {}, 1, 2);
     exercise({390, 844}, {0, 47}, {0, 34}, 1, 3);
     exercise({844, 390}, {47, 0}, {47, 21}, 1, 3);
     exercise({1080, 2400}, {0, 96}, {0, 72}, 3, 1);
