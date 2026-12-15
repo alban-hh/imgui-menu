@@ -38,11 +38,16 @@ void exercise(ImVec2 size, ImVec2 start, ImVec2 end, float scale, float density,
         menu.draw(start, end);
         ImGui::Render();
     };
-    const auto tap = [&](ImVec2 point) {
+    const auto gesture = [&](ImVec2 point, ImVec2 delta = {}) {
         io.AddMouseSourceEvent(source);
         io.AddMousePosEvent(point.x, point.y);
+        frame();
         io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
         frame();
+        if (delta.x != 0 || delta.y != 0) {
+            io.AddMousePosEvent(point.x + delta.x, point.y + delta.y);
+            frame();
+        }
         io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
         frame();
         frame();
@@ -61,13 +66,42 @@ void exercise(ImVec2 size, ImVec2 start, ImVec2 end, float scale, float density,
             "Menu is off center");
 
     require(menu.tab == shell::Tab::Aimbot, "Unexpected initial tab");
-    const float tabY = panel.Min.y + 76 * scale;
-    tap({panel.Min.x + panel.GetWidth() / 8, tabY});
+    const float tabY = panel.Min.y + 64 * scale;
+    gesture({panel.Min.x + panel.GetWidth() / 8, tabY});
     require(menu.tab == shell::Tab::ESP, "ESP tap failed");
-    tap({panel.Min.x + panel.GetWidth() * 3 / 8, tabY});
+    gesture({panel.Min.x + panel.GetWidth() * 3 / 8, tabY});
     require(menu.tab == shell::Tab::Aimbot, "Aimbot tap failed");
-    tap({panel.Max.x - 24 * scale, panel.Min.y + 26 * scale});
-    tap(visibleWindow("##Launcher").GetCenter());
+
+    if (source == ImGuiMouseSource_Mouse) {
+        const auto initial = menu.options;
+        const auto& options = menu.options;
+        const float left = panel.Min.x;
+        const float body = panel.Min.y + 84;
+        gesture({left + 36, body + 21});
+        require(options.aimbot != initial.aimbot, "Toggle did not change");
+        gesture({left + 36, body + 61});
+        require(options.aimLock != initial.aimLock, "Checkbox did not change");
+        gesture({left + 36, body + 99});
+        require(options.target == 0, "Head selection failed");
+        gesture({left + 90, body + 174}, {160, 0});
+        require(options.fov > 90 && options.fov < 180, "Field of view drag failed");
+
+        gesture({left + panel.GetWidth() * 7 / 8, tabY});
+        require(menu.tab == shell::Tab::Settings, "Settings tap failed");
+        gesture({center.x, body + 192});
+        require(options.aimbot == initial.aimbot && options.aimLock == initial.aimLock &&
+                options.target == initial.target && options.fov == initial.fov,
+                "Reset failed to restore defaults");
+
+        gesture({center.x, panel.Min.y + 22}, {40, 20});
+        const auto moved = visibleWindow("##Menu");
+        require(std::abs(moved.Min.x - left - 40) <= 1 &&
+                std::abs(moved.Min.y - panel.Min.y - 20) <= 1, "Header drag failed");
+    }
+
+    const auto current = visibleWindow("##Menu");
+    gesture({current.Max.x - 22 * scale, current.Min.y + 22 * scale});
+    gesture(visibleWindow("##Launcher").GetCenter());
     visibleWindow("##Menu");
     ImGui::DestroyContext();
 }
