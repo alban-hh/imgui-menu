@@ -54,10 +54,11 @@ private:
     bool scrolling = false;
     bool draggingSlider = false;
     float startScroll = 0;
+    float contentHeight = 0;
 
     void header(ImVec2 travel);
     void tabs();
-    void page();
+    void page(float spacing);
 };
 
 }

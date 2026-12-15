@@ -4,8 +4,8 @@
 
 namespace shell {
 
-void Menu::page() {
-    ui::Controls controls(scrolling);
+void Menu::page(float spacing) {
+    ui::Controls controls(scrolling, spacing);
     auto& o = options;
     switch (tab) {
     case Tab::Aimbot:
@@ -16,7 +16,7 @@ void Menu::page() {
             controls.slider("FOV", o.fov, 0, 180, 1, u8"%.1f\u00b0");
             controls.slider("Max distance", o.distance, 0, 300, 1, "%.0f m");
             controls.slider("Speed", o.speed, 0, 2, 0.1f, u8"%.1f\u00d7");
-            controls.slider("ESP text scale", o.textScale, 0.5f, 1.5f, 0.1f, u8"%.1f\u00d7");
+            controls.slider("ESP text scale", o.textScale, 0.5f, 2.f, 0.1f, u8"%.1f\u00d7");
         }
         break;
     case Tab::ESP:
@@ -26,7 +26,7 @@ void Menu::page() {
         if (controls.section("Display settings")) {
             controls.slider("Line width", o.lineWidth, 0.5f, 5, 0.5f, "%.1f px");
             controls.slider("Max distance", o.espDistance, 0, 500, 5, "%.0f m");
-            controls.slider("ESP text scale", o.textScale, 0.5f, 1.5f, 0.1f, u8"%.1f\u00d7");
+            controls.slider("ESP text scale", o.textScale, 0.5f, 2.f, 0.1f, u8"%.1f\u00d7");
         }
         break;
     case Tab::Mods:

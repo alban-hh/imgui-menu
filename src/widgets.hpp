@@ -23,7 +23,7 @@ bool hit(Rect rect, const char* id);
 
 class Controls {
 public:
-    explicit Controls(bool swiping);
+    Controls(bool swiping, float spacing);
 
     void toggle(const char* title, bool& value);
     void checks(std::initializer_list<std::pair<const char*, bool*>> items);
@@ -38,6 +38,7 @@ public:
 private:
     Rect row(float height);
     bool swiping;
+    float spacing;
     float inset;
 };
 

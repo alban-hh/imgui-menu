@@ -36,13 +36,14 @@ bool hit(Rect rect, const char* id) {
     return pressed;
 }
 
-Controls::Controls(bool swiping) : swiping(swiping), inset(px(12)) {}
+Controls::Controls(bool swiping, float spacing) : swiping(swiping), spacing(spacing), inset(px(12)) {}
 
 Rect Controls::row(float height) {
     const auto pos = ImGui::GetCursorScreenPos();
     const float w = ImGui::GetContentRegionAvail().x;
-    ImGui::Dummy({w, px(height)});
-    return {pos.x + inset, pos.y, w - 2 * inset, px(height)};
+    float h = std::floor(px(height) * spacing);
+    ImGui::Dummy({w, h});
+    return {pos.x + inset, pos.y, w - 2 * inset, h};
 }
 
 namespace {
@@ -79,7 +80,7 @@ void Controls::checks(std::initializer_list<std::pair<const char*, bool*>> items
 
     const float available = ImGui::GetContentRegionAvail().x - 2 * inset;
     const float gap = (available - total) / std::max(1, int(items.size()) - 1);
-    const bool stack = gap < px(6);
+    const bool stack = gap < px(6) || (items.size() == 3 && ImGui::GetWindowWidth() < px(370));
     Rect r = stack ? Rect{} : row(38);
     const Rect line = r;
     for (const auto& [title, value] : items) {
@@ -96,11 +97,14 @@ void Controls::checks(std::initializer_list<std::pair<const char*, bool*>> items
 
 void Controls::choices(std::initializer_list<const char*> items, int& index) {
     const auto r = row(38);
-    const float cell = r.w / items.size();
-    const bool narrow = cell < px(83);
+    const bool narrow = r.w / items.size() < px(83);
+    const float extra = narrow ? px(16) : 0;
+    const float cell = (r.w - extra) / items.size();
     int i = 0;
     for (auto title : items) {
         Rect item{r.x + cell * i, r.y, cell, r.h};
+        if (i + 1 == int(items.size()))
+            item.w += extra;
         if (hit(item, title) && !swiping)
             index = i;
         const bool selected = index == i++;
@@ -126,7 +130,8 @@ bool Controls::section(const char* title) {
         expanded = !expanded;
         storage->SetBool(id, expanded);
     }
-    fill({r.x, r.center() - px(15), r.w, px(30)}, ImGui::IsItemHovered() ? color::tint : color::selected, 3);
+    const float height = std::min(px(30), r.h - px(4));
+    fill({r.x, r.center() - height / 2, r.w, height}, ImGui::IsItemHovered() ? color::tint : color::selected, 3);
     symbol(expanded ? icon::down : icon::right, r.x + px(15), r.center(), 13, color::accent);
     label(theme.bold, title, r.x + px(31), r.center(), color::accent);
     return expanded;
@@ -135,7 +140,8 @@ bool Controls::section(const char* title) {
 void Controls::slider(const char* title, float& value, float low, float high, float step, const char* format) {
     const Rect r = row(36);
     const float trackWidth = r.w - px(122);
-    const Rect track{r.x, r.center() - px(14), trackWidth, px(28)};
+    const float height = std::min(px(28), r.h - px(5));
+    const Rect track{r.x, r.center() - height / 2, trackWidth, height};
     const bool tapped = hit({r.x, r.y, trackWidth, r.h}, title);
     const bool dragging = ImGui::IsItemActive() && ImGui::IsMouseDragging(0, px(5));
     // mos e leviz sliderin kur ben scroll
@@ -156,12 +162,8 @@ void Controls::slider(const char* title, float& value, float low, float high, fl
     std::snprintf(text, sizeof text, format, value);
     const float textWidth = width(theme.bold, text);
     const float center = track.x + track.w / 2;
-    if (std::abs(x + grab / 2 - center) < textWidth / 2 + px(5)) {
-        fill({x, track.y, grab, px(4)}, ink, 1);
-        fill({x, track.y + track.h - px(4), grab, px(4)}, ink, 1);
-    } else {
-        fill({x, track.y, grab, track.h}, ink, 2);
-    }
+    const bool behindText = std::abs(x + grab / 2 - center) < textWidth / 2 + px(5);
+    fill({x, track.y, grab, track.h}, ImGui::GetColorU32(ink, behindText ? 0.35f : 1.f), 2);
     label(theme.bold, text, center - textWidth / 2, r.center(), color::white);
     label(theme.body, title, track.right() + px(12), r.center(), color::text);
 }

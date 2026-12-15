@@ -127,11 +127,16 @@ void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
         return;
 
     const float panelWidth = std::min(w, px(468));
-    const float panelHeight = std::min(h, px(396));
+    const float top = px(headerHeight + tabHeight);
+    const float idealHeight = panelWidth < px(370) ? px(472) : px(396);
+    const float panelHeight = std::min(h, idealHeight);
+    const float spacing = std::clamp((panelHeight - top - px(12)) / (idealHeight - top - px(12)), 0.81f, 1.f);
     const ImVec2 travel(w - panelWidth, h - panelHeight);
     const float x = std::round(topLeftInset.x + gap + travel.x * anchor.x);
     const float y = std::round(topLeftInset.y + gap + travel.y * anchor.y);
-    Rect bounds{x, y, panelWidth, minimized ? px(headerHeight) : panelHeight};
+    const bool shrink = contentHeight > 0 && top + contentHeight + px(8) < panelHeight;
+    const float height = shrink ? top + contentHeight : panelHeight;
+    Rect bounds{x, y, panelWidth, minimized ? px(headerHeight) : height};
     if (!open)
         bounds = {x, y, px(48), px(48)};
 
@@ -154,7 +159,6 @@ void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
         fill(bounds, ImGui::GetColorU32(color::panel, options.opacity / 100.f), rounding);
         header(travel);
         ImGui::GetWindowDrawList()->AddRect(bounds.min(), bounds.max(), color::line, px(rounding), 0, px(1));
-        const float top = px(headerHeight + tabHeight);
         if (!minimized && bounds.h > top) {
             tabs();
             ImGui::SetCursorScreenPos({x, y + top});
@@ -172,7 +176,8 @@ void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
                     scrolling = true;
                 if (scrolling && ImGui::IsMouseDown(0))
                     ImGui::SetScrollY(startScroll - drag.y);
-                page();
+                page(spacing);
+                contentHeight = ImGui::GetCursorPosY() + px(4);
             }
             ImGui::EndChild();
             ImGui::PopID();
