@@ -7,7 +7,7 @@ Dear ImGui menu shell in C++17. Controls only change local UI state. No game con
 Double-click `preview.cmd` with Visual Studio's C++ desktop and CMake tools installed. Close the preview before rebuilding. The first clean build downloads Dear ImGui v1.91.9b.
 
 - Drag the blue header to move the menu.
-- Tap minus to collapse it. Tap the gamepad to reopen after closing.
+- Tap the arrow to collapse it. Tap the gamepad to reopen after closing.
 - Swipe or scroll inside the menu on short screens.
 
 ## Customize

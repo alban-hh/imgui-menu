@@ -9,18 +9,18 @@ void Menu::page() {
     auto& o = options;
     switch (tab) {
     case Tab::Aimbot:
-        controls.toggle("Enable Aimbot", o.aimbot);
+        controls.toggle("Aimbot", o.aimbot);
         controls.checks({{"Aim lock", &o.aimLock}, {"Show FOV", &o.showFov}, {"Ignore knocked", &o.ignoreKnocked}});
         controls.choices({"Head", "Neck", "Body", "Nearest"}, o.target);
-        if (controls.section("Aim settings")) {
-            controls.slider("Field of view", o.fov, 0, 180, 1, u8"%.0f\u00b0");
+        if (controls.section("Settings")) {
+            controls.slider("FOV", o.fov, 0, 180, 1, u8"%.1f\u00b0");
             controls.slider("Max distance", o.distance, 0, 300, 1, "%.0f m");
             controls.slider("Speed", o.speed, 0, 2, 0.1f, u8"%.1f\u00d7");
             controls.slider("ESP text scale", o.textScale, 0.5f, 1.5f, 0.1f, u8"%.1f\u00d7");
         }
         break;
     case Tab::ESP:
-        controls.toggle("Enable ESP", o.esp);
+        controls.toggle("ESP", o.esp);
         controls.checks({{"Boxes", &o.boxes}, {"Names", &o.names}, {"Health", &o.health}});
         controls.dropdown("Box style", {"Outline", "Corners", "Filled"}, o.boxStyle);
         if (controls.section("Display settings")) {

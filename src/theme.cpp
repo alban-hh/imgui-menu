@@ -19,13 +19,13 @@ void setup(float scale) {
         return io.Fonts->AddFontFromMemoryTTF(bytes, sizeof(bytes), ui::px(size), &config, ranges);
     };
     static const ImWchar symbols[] = {
-        0xf00c, 0xf00d, 0xf013, 0xf013, 0xf05b, 0xf05b, 0xf067, 0xf068,
-        0xf06e, 0xf06e, 0xf077, 0xf078, 0xf11b, 0xf11b, 0xf1de, 0xf1de,
+        0xf00c, 0xf00d, 0xf013, 0xf013, 0xf054, 0xf054, 0xf05b, 0xf05b,
+        0xf06e, 0xf06e, 0xf078, 0xf078, 0xf11b, 0xf11b,
         0xf2ea, 0xf2ea, 0xf5fd, 0xf5fd, 0
     };
     ui::theme.body = load(interRegular, 18);
     ui::theme.bold = load(interBold, 18);
-    ui::theme.title = load(interBold, 22);
+    ui::theme.title = load(interBold, 21);
     ui::theme.symbols = load(icons, 18, symbols);
 }
 

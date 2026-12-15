@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 namespace shell {
 
@@ -12,39 +13,58 @@ using namespace ui;
 
 namespace {
 
+constexpr float headerHeight = 44;
+constexpr float tabHeight = 40;
+constexpr float rounding = 6;
+
 constexpr auto windowFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                              ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollWithMouse |
                              ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoNav;
 
 void shadow(Rect r) {
     auto draw = ImGui::GetBackgroundDrawList();
-    for (int i = 1; i <= 12; ++i) {
-        float blur = px(i * 1.6f);
-        draw->AddRectFilled({r.x - blur, r.y + px(6) - blur},
-                            {r.right() + blur, r.y + r.h + px(6) + blur},
-                            IM_COL32(0, 3, 10, 12 - i), px(14) + blur);
+    for (int i = 1; i <= 10; ++i) {
+        float blur = px(i * 1.5f);
+        draw->AddRectFilled({r.x - blur, r.y + px(5) - blur},
+                            {r.right() + blur, r.y + r.h + px(5) + blur},
+                            IM_COL32(0, 0, 0, 15 - i), px(rounding) + blur);
     }
 }
 
-bool headerButton(Rect rect, const char* id, const char* glyph) {
-    bool pressed = hit(rect, id);
-    if (ImGui::IsItemHovered())
-        fill({rect.x + px(4), rect.y + px(9), px(36), px(36)}, IM_COL32(255, 255, 255, 34), 8);
-    symbol(glyph, rect.x + rect.w / 2, rect.center(), 18, color::white);
-    return pressed;
+void branding(float x, float y, float end, bool showGame) {
+    const auto font = theme.title;
+    const char* suffix = std::strrchr(config::brand, '.');
+    label(font, config::brand, x, y, color::text, suffix);
+    if (suffix) {
+        float offset = font->CalcTextSizeA(font->FontSize, FLT_MAX, 0, config::brand, suffix).x;
+        label(font, suffix, x + offset, y, color::accent);
+    }
+    const float divider = x + width(font, config::brand) + px(14);
+    if (showGame && divider + px(14) + width(theme.body, config::game) <= end) {
+        fill({divider, y - px(8), px(1), px(16)}, color::border);
+        label(theme.body, config::game, divider + px(14), y, color::secondary);
+    }
 }
 
 }
 
 void Menu::header(ImVec2 travel) {
     const auto pos = ImGui::GetWindowPos();
-    Rect bar{pos.x, pos.y, ImGui::GetWindowWidth(), px(54)};
-    fill(bar, color::header, 14, minimized ? ImDrawFlags_RoundCornersAll : ImDrawFlags_RoundCornersTop);
-    const float right = bar.right() - px(6);
-    const float titleEnd = right - px(88);
+    Rect bar{pos.x, pos.y, ImGui::GetWindowWidth(), px(headerHeight)};
+    fill(bar, color::header, rounding, minimized ? ImDrawFlags_RoundCornersAll : ImDrawFlags_RoundCornersTop);
+    const float titleEnd = bar.right() - bar.h;
+    const float titleStart = bar.x + bar.h;
+    if (hit({bar.x, bar.y, bar.h, bar.h}, "##Fold"))
+        minimized = !minimized;
+    symbol(minimized ? icon::right : icon::down, bar.x + bar.h / 2, bar.center(), 15,
+           ImGui::IsItemHovered() ? color::hover : color::accent);
+
     if (!options.lockPosition) {
-        hit({bar.x, bar.y, titleEnd - bar.x, bar.h}, "##Move");
-        if (ImGui::IsItemActive()) {
+        hit({titleStart, bar.y, titleEnd - titleStart, bar.h}, "##Move");
+        if (ImGui::IsItemHovered() || ImGui::IsItemActive())
+            ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
+        // pa kte menuja kercen sapo e prek
+        if (ImGui::IsItemActive() && !ImGui::IsItemActivated()) {
             const auto delta = ImGui::GetIO().MouseDelta;
             if (travel.x > 0)
                 anchor.x = std::clamp(anchor.x + delta.x / travel.x, 0.f, 1.f);
@@ -54,22 +74,15 @@ void Menu::header(ImVec2 travel) {
     }
 
     ImGui::PushClipRect(bar.min(), {titleEnd, bar.y + bar.h}, true);
-    symbol(icon::gamepad, bar.x + px(31), bar.center(), 22, color::white);
-    const float titleX = bar.x + px(56);
-    label(theme.title, config::brand, titleX, bar.center(), color::white);
-    const float divider = titleX + width(theme.title, config::brand) + px(15);
-    if (options.showGame && divider + px(14) + width(theme.body, config::game) <= titleEnd) {
-        fill({divider, bar.center() - px(9), px(1), px(18)}, IM_COL32(255, 255, 255, 88));
-        label(theme.body, config::game, divider + px(14), bar.center(), IM_COL32(223, 237, 255, 255));
-    }
+    branding(titleStart - px(3), bar.center(), titleEnd, options.showGame);
     ImGui::PopClipRect();
 
-    if (headerButton({titleEnd, bar.y, px(44), bar.h}, "##Fold", minimized ? icon::plus : icon::minus))
-        minimized = !minimized;
-    if (headerButton({right - px(44), bar.y, px(44), bar.h}, "##Close", icon::close)) {
+    if (hit({titleEnd, bar.y, bar.h, bar.h}, "##Close")) {
         open = false;
         minimized = false;
     }
+    symbol(icon::close, titleEnd + bar.h / 2, bar.center(), 17,
+           ImGui::IsItemHovered() ? color::white : color::secondary);
 }
 
 void Menu::tabs() {
@@ -83,7 +96,7 @@ void Menu::tabs() {
 
     const auto pos = ImGui::GetWindowPos();
     const float w = ImGui::GetWindowWidth();
-    Rect r{pos.x, pos.y + px(54), w / 4, px(44)};
+    Rect r{pos.x, pos.y + px(headerHeight), w / 4, px(tabHeight)};
     fill({r.x, r.y, w, r.h}, color::surface);
     fill({r.x, r.y + r.h - px(1), w, px(1)}, color::line);
     const bool showIcons = options.tabIcons && w >= px(404);
@@ -94,7 +107,7 @@ void Menu::tabs() {
         const auto ink = selected ? color::accent : ImGui::IsItemHovered() ? color::white : color::secondary;
         if (selected) {
             fill(r, color::selected);
-            fill({r.x, r.y + r.h - px(3), r.w, px(3)}, color::blue, 2);
+            fill({r.x, r.y + r.h - px(2), r.w, px(2)}, color::accent);
         }
         const float extra = showIcons ? px(25) : 0;
         const float x = r.x + (r.w - width(theme.bold, entry.name) - extra) / 2;
@@ -113,14 +126,14 @@ void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
     if (w < px(240) || h < px(156))
         return;
 
-    const float panelWidth = std::min(w, px(500));
-    const float panelHeight = std::min(h, px(488));
+    const float panelWidth = std::min(w, px(468));
+    const float panelHeight = std::min(h, px(396));
     const ImVec2 travel(w - panelWidth, h - panelHeight);
     const float x = std::round(topLeftInset.x + gap + travel.x * anchor.x);
     const float y = std::round(topLeftInset.y + gap + travel.y * anchor.y);
-    Rect bounds{x, y, panelWidth, minimized ? px(54) : panelHeight};
+    Rect bounds{x, y, panelWidth, minimized ? px(headerHeight) : panelHeight};
     if (!open)
-        bounds = {x, y, px(54), px(54)};
+        bounds = {x, y, px(48), px(48)};
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0, 0});
@@ -135,17 +148,18 @@ void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
     if (!open) {
         if (hit(bounds, "##Restore"))
             open = true;
-        fill(bounds, ImGui::IsItemHovered() ? color::blue : color::header, 14);
-        symbol(icon::gamepad, x + bounds.w / 2, bounds.center(), 24, color::white);
+        fill(bounds, ImGui::IsItemHovered() ? color::selected : color::header, rounding);
+        symbol(icon::gamepad, x + bounds.w / 2, bounds.center(), 24, color::accent);
     } else {
-        fill(bounds, ImGui::GetColorU32(color::panel, options.opacity / 100.f), 14);
-        ImGui::GetWindowDrawList()->AddRect(bounds.min(), bounds.max(), color::line, px(14), 0, px(1));
+        fill(bounds, ImGui::GetColorU32(color::panel, options.opacity / 100.f), rounding);
         header(travel);
-        if (!minimized && bounds.h > px(98)) {
+        ImGui::GetWindowDrawList()->AddRect(bounds.min(), bounds.max(), color::line, px(rounding), 0, px(1));
+        const float top = px(headerHeight + tabHeight);
+        if (!minimized && bounds.h > top) {
             tabs();
-            ImGui::SetCursorScreenPos({x, y + px(98)});
+            ImGui::SetCursorScreenPos({x, y + top});
             ImGui::PushID(static_cast<int>(tab));
-            if (ImGui::BeginChild("Content", {bounds.w, bounds.h - px(102)})) {
+            if (ImGui::BeginChild("Content", {bounds.w, bounds.h - top - px(2)})) {
                 if (ImGui::IsMouseClicked(0) || !ImGui::IsMouseDown(0)) {
                     startScroll = ImGui::GetScrollY();
                     if (!ImGui::IsMouseReleased(0))

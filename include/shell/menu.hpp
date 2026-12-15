@@ -34,7 +34,7 @@ struct Options {
     bool centerDot = true;
     bool outline = false;
 
-    bool tabIcons = true;
+    bool tabIcons = false;
     bool showGame = true;
     bool lockPosition = false;
     float opacity = 100;
