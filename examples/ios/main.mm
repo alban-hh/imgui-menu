@@ -31,7 +31,7 @@
     }
 
     MTKView* canvas = [[MTKView alloc] initWithFrame:CGRectZero device:device];
-    canvas.clearColor = MTLClearColorMake(0.035, 0.055, 0.09, 1);
+    canvas.clearColor = MTLClearColorMake(16.0 / 255, 17.0 / 255, 19.0 / 255, 1);
     canvas.multipleTouchEnabled = NO;
     canvas.delegate = self;
     self.view = canvas;

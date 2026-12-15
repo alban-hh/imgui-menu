@@ -14,7 +14,7 @@ namespace {
 using Microsoft::WRL::ComPtr;
 
 constexpr wchar_t title[] = L"Menu Preview";
-constexpr float background[] = {16.f / 255.f, 24.f / 255.f, 39.f / 255.f, 1.f};
+constexpr float background[] = {16.f / 255.f, 17.f / 255.f, 19.f / 255.f, 1.f};
 
 struct Renderer {
     ComPtr<ID3D11Device> device;

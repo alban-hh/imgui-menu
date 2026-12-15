@@ -81,7 +81,7 @@ public:
 
         ImGui::Render();
         glViewport(0, 0, static_cast<int>(size.x), static_cast<int>(size.y));
-        glClearColor(0.035f, 0.055f, 0.09f, 1.0f);
+        glClearColor(16.f / 255, 17.f / 255, 19.f / 255, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         if (!eglSwapBuffers(display, surface)) {
