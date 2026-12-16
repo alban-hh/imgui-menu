@@ -35,7 +35,9 @@ add_custom_command(OUTPUT "${font_data}"
 )
 add_library(menu_shell STATIC
     include/shell/config.hpp
+    include/shell/login.hpp
     include/shell/menu.hpp
+    src/login.cpp
     src/menu.cpp
     src/pages.cpp
     src/widgets.cpp
@@ -45,6 +47,7 @@ add_library(menu_shell STATIC
     "${font_data}"
 )
 source_group("Branding" FILES include/shell/config.hpp)
+source_group("Login" FILES include/shell/login.hpp src/login.cpp)
 source_group("Menu" FILES include/shell/menu.hpp src/menu.cpp src/pages.cpp)
 source_group("Theme" FILES src/theme.cpp src/theme.hpp)
 source_group("Widgets" FILES src/widgets.cpp src/widgets.hpp)
