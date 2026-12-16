@@ -204,13 +204,15 @@ void Controls::dropdown(const char* title, std::initializer_list<const char*> it
     ImGui::PopStyleVar(3);
 }
 
-bool Controls::button(const char* title) {
+bool Controls::button(const char* title, const char* glyph) {
     const auto r = row(44);
     bool pressed = hit(r, title);
     fill({r.x, r.center() - px(17), r.w, px(34)}, ImGui::IsItemHovered() ? color::hover : color::accent, 3);
-    float x = r.x + (r.w - width(theme.bold, title) - px(22)) / 2;
-    symbol(icon::reset, x + px(7), r.center(), 15, color::panel);
-    label(theme.bold, title, x + px(22), r.center(), color::panel);
+    const float extra = glyph ? px(22) : 0.f;
+    const float x = r.x + (r.w - width(theme.bold, title) - extra) / 2;
+    if (glyph)
+        symbol(glyph, x + px(7), r.center(), 15, color::panel);
+    label(theme.bold, title, x + extra, r.center(), color::panel);
     return pressed && !swiping;
 }
 

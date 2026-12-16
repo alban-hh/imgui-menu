@@ -31,7 +31,7 @@ public:
     bool section(const char* title);
     void slider(const char* title, float& value, float low, float high, float step, const char* format);
     void dropdown(const char* title, std::initializer_list<const char*> items, int& index);
-    bool button(const char* title);
+    bool button(const char* title, const char* glyph = nullptr);
 
     bool sliderActive = false;
 

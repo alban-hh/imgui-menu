@@ -44,7 +44,7 @@ void Menu::page(float spacing) {
         controls.toggle("Lock menu position", o.lockPosition);
         controls.slider("Opacity", o.opacity, 50, 100, 1, "%.0f%%");
         ImGui::Dummy({0, ui::px(16)});
-        if (controls.button("Reset defaults")) {
+        if (controls.button("Reset defaults", ui::icon::reset)) {
             options = {};
             anchor = {0.5f, 0.5f};
         }
