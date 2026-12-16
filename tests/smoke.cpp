@@ -1,3 +1,4 @@
+#include <shell/config.hpp>
 #include <shell/menu.hpp>
 #include <imgui_internal.h>
 
@@ -54,16 +55,44 @@ void exercise(ImVec2 size, ImVec2 start, ImVec2 end, float scale, float density,
         frame();
     };
 
+    const auto centeredPanel = [&] {
+        const auto rect = visibleWindow("##Menu");
+        require(rect.Min.x >= start.x && rect.Min.y >= start.y &&
+                rect.Max.x <= size.x - end.x && rect.Max.y <= size.y - end.y,
+                "Menu exceeds safe area");
+        const auto center = rect.GetCenter();
+        require(std::abs(center.x - (size.x + start.x - end.x) / 2) <= 1 &&
+                std::abs(center.y - (size.y + start.y - end.y) / 2) <= 1,
+                "Menu is off center");
+        return rect;
+    };
+
     frame();
     frame();
-    const auto panel = visibleWindow("##Menu");
-    require(panel.Min.x >= start.x && panel.Min.y >= start.y &&
-            panel.Max.x <= size.x - end.x && panel.Max.y <= size.y - end.y,
-            "Menu exceeds safe area");
+    if constexpr (shell::config::showLogin) {
+        require(menu.showLogin, "Login did not open");
+        const auto login = centeredPanel();
+        const float x = login.GetCenter().x;
+        if (source == ImGuiMouseSource_Mouse) {
+            gesture({x, login.Min.y + 129 * scale});
+            const auto username = ImGui::GetActiveID();
+            require(io.WantTextInput && ImGui::GetInputTextState(username), "Username focus failed");
+            io.AddInputCharactersUTF8("demo");
+            frame();
+
+            gesture({x, login.Min.y + 197 * scale});
+            const auto password = ImGui::GetActiveID();
+            const auto* field = ImGui::GetInputTextState(password);
+            require(io.WantTextInput && password != username && field, "Password focus failed");
+            require(field->Flags & ImGuiInputTextFlags_Password, "Password is not masked");
+            io.AddInputCharactersUTF8("sample");
+            frame();
+        }
+        gesture({x, login.Max.y - 35 * scale});
+    }
+    require(!menu.showLogin, "Main menu did not open");
+    const auto panel = centeredPanel();
     const auto center = panel.GetCenter();
-    require(std::abs(center.x - (size.x + start.x - end.x) / 2) <= 1 &&
-            std::abs(center.y - (size.y + start.y - end.y) / 2) <= 1,
-            "Menu is off center");
 
     require(menu.tab == shell::Tab::Aimbot, "Unexpected initial tab");
     const float tabY = panel.Min.y + 64 * scale;

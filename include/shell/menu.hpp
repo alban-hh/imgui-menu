@@ -1,6 +1,8 @@
 #pragma once
 
 #include <imgui.h>
+#include <shell/config.hpp>
+#include <shell/login.hpp>
 
 namespace shell {
 
@@ -47,8 +49,10 @@ public:
     Options options;
     Tab tab = Tab::Aimbot;
     bool open = true;
+    bool showLogin = config::showLogin;
 
 private:
+    Login login;
     bool minimized = false;
     ImVec2 anchor = {0.5f, 0.5f};
     bool scrolling = false;
