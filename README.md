@@ -4,6 +4,14 @@ Dear ImGui menu shell in C++17. Controls only change local UI state. No game con
 
 ![Light-blue and charcoal menu](docs/menu.png)
 
+## Optional login
+
+Set `showLogin = false` in [config.hpp](include/shell/config.hpp) and rebuild to skip the login screen. No files need to be deleted.
+
+The preview opens with login enabled. Choose **Continue** with blank fields to open the menu. Use sample text only. This screen never authenticates, saves or sends credentials. The mobile examples do not open a software keyboard.
+
+![Login preview](docs/login.png)
+
 ## Windows
 
 Double-click `preview.cmd` with Visual Studio's C++ desktop and CMake tools installed. Close the preview before rebuilding. The first clean build downloads Dear ImGui v1.91.9b.
@@ -18,6 +26,7 @@ Double-click `preview.cmd` with Visual Studio's C++ desktop and CMake tools inst
 | Edit | File |
 | --- | --- |
 | Brand and game | [config.hpp](include/shell/config.hpp) |
+| Login layout | [login.cpp](src/login.cpp) |
 | Colors and icons | [theme.hpp](src/theme.hpp) |
 | Controls on each tab | [pages.cpp](src/pages.cpp) |
 | Initial values | [menu.hpp](include/shell/menu.hpp) |
