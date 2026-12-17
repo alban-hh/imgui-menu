@@ -2,6 +2,8 @@ enable_language(OBJCXX)
 
 add_executable(MenuPreview MACOSX_BUNDLE
     main.mm
+    MenuController.h
+    MenuController.mm
     "${IMGUI_DIR}/backends/imgui_impl_metal.mm"
 )
 
