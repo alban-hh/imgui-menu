@@ -6,6 +6,7 @@ add_subdirectory(../.. shell)
 set(NATIVE_GLUE "${CMAKE_ANDROID_NDK}/sources/android/native_app_glue")
 add_library(menu_preview SHARED
     main.cpp
+    surface.cpp
     "${NATIVE_GLUE}/android_native_app_glue.c"
     "${IMGUI_DIR}/backends/imgui_impl_android.cpp"
     "${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp"

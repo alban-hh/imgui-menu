@@ -1,13 +1,12 @@
+#include "surface.hpp"
+
 #include <shell/menu.hpp>
 
 #include <imgui.h>
 #include <imgui_impl_android.h>
 #include <imgui_impl_opengl3.h>
 
-#include <EGL/egl.h>
-#include <EGL/eglext.h>
 #include <GLES3/gl3.h>
-#include <android/log.h>
 #include <android_native_app_glue.h>
 #include <cfloat>
 #include <pthread.h>
@@ -25,9 +24,7 @@ public:
 
     void start() {
         stop();
-        if (!createSurface()) {
-            __android_log_print(ANDROID_LOG_ERROR, "MenuShell", "EGL setup failed (%#x)", eglGetError());
-            stop();
+        if (!surface.open(app.window)) {
             ANativeActivity_finish(app.activity);
             return;
         }
@@ -50,17 +47,7 @@ public:
             ImGui::DestroyContext();
             ready = false;
         }
-        if (display != EGL_NO_DISPLAY) {
-            eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-            if (surface != EGL_NO_SURFACE)
-                eglDestroySurface(display, surface);
-            if (context != EGL_NO_CONTEXT)
-                eglDestroyContext(display, context);
-            eglTerminate(display);
-            display = EGL_NO_DISPLAY;
-            surface = EGL_NO_SURFACE;
-            context = EGL_NO_CONTEXT;
-        }
+        surface.close();
     }
 
     void draw() {
@@ -84,44 +71,17 @@ public:
         glClearColor(16.f / 255, 17.f / 255, 19.f / 255, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-        if (!eglSwapBuffers(display, surface)) {
-            if (eglGetError() == EGL_CONTEXT_LOST)
-                start();
-            else
-                stop();
-        }
+        const auto result = surface.present();
+        if (result == EglSurface::Result::contextLost)
+            start();
+        else if (result == EglSurface::Result::failed)
+            stop();
     }
 
 private:
-    bool createSurface() {
-        const EGLint attributes[] = {
-            EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
-            EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
-            EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
-            EGL_NONE
-        };
-        const EGLint version[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
-        EGLint count = 0;
-        EGLint format = 0;
-        EGLConfig config = nullptr;
-        display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
-        if (display == EGL_NO_DISPLAY || !eglInitialize(display, nullptr, nullptr) ||
-            !eglChooseConfig(display, attributes, &config, 1, &count) || count == 0 ||
-            !eglGetConfigAttrib(display, config, EGL_NATIVE_VISUAL_ID, &format) ||
-            ANativeWindow_setBuffersGeometry(app.window, 0, 0, format) != 0)
-            return false;
-
-        context = eglCreateContext(display, config, EGL_NO_CONTEXT, version);
-        surface = eglCreateWindowSurface(display, config, app.window, nullptr);
-        return context != EGL_NO_CONTEXT && surface != EGL_NO_SURFACE &&
-               eglMakeCurrent(display, surface, surface, context);
-    }
-
     android_app& app;
     shell::Menu menu;
-    EGLDisplay display = EGL_NO_DISPLAY;
-    EGLContext context = EGL_NO_CONTEXT;
-    EGLSurface surface = EGL_NO_SURFACE;
+    EglSurface surface;
     bool ready = false;
 };
 
