@@ -1,5 +1,7 @@
 add_executable(MenuPreview WIN32
     main.cpp
+    renderer.cpp
+    renderer.hpp
     "${IMGUI_DIR}/backends/imgui_impl_dx11.cpp"
     "${IMGUI_DIR}/backends/imgui_impl_win32.cpp"
 )
