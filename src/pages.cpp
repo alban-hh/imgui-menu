@@ -1,6 +1,6 @@
 #include <shell/menu.hpp>
 
-#include "widgets.hpp"
+#include "ui/controls.hpp"
 
 namespace shell {
 

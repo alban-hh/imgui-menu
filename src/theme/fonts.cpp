@@ -1,6 +1,6 @@
 #include <shell/menu.hpp>
 
-#include "theme.hpp"
+#include "theme/theme.hpp"
 #include "font_data.hpp"
 
 #include <algorithm>
@@ -18,15 +18,11 @@ void setup(float scale) {
     auto load = [&](auto& bytes, float size, const ImWchar* ranges = nullptr) {
         return io.Fonts->AddFontFromMemoryTTF(bytes, sizeof(bytes), ui::px(size), &config, ranges);
     };
-    static const ImWchar symbols[] = {
-        0xf00c, 0xf00d, 0xf013, 0xf013, 0xf023, 0xf023, 0xf054, 0xf054,
-        0xf05b, 0xf05b, 0xf06e, 0xf06e, 0xf070, 0xf070, 0xf078, 0xf078, 0xf11b, 0xf11b,
-        0xf2ea, 0xf2ea, 0xf5fd, 0xf5fd, 0
-    };
+
     ui::theme.body = load(interRegular, 18);
     ui::theme.bold = load(interBold, 18);
     ui::theme.title = load(interBold, 21);
-    ui::theme.symbols = load(icons, 18, symbols);
+    ui::theme.symbols = load(icons, 18, ui::icon::glyphRanges);
 }
 
 }

@@ -4,28 +4,39 @@ project(MenuShell LANGUAGES CXX)
 include(cmake/imgui.cmake)
 include(cmake/embed_fonts.cmake)
 
-add_library(menu_shell STATIC
+set(public_headers
     include/shell/config.hpp
     include/shell/login.hpp
     include/shell/menu.hpp
     include/shell/options.hpp
-    src/login.cpp
+)
+set(shell_sources
     src/menu.cpp
     src/pages.cpp
-    src/widgets.cpp
-    src/widgets.hpp
-    src/theme.cpp
-    src/theme.hpp
-    "${font_data}"
+    src/pages/login.cpp
+    src/theme/fonts.cpp
+    src/theme/icons.hpp
+    src/theme/theme.hpp
+    src/ui/button.cpp
+    src/ui/checkbox.cpp
+    src/ui/controls.cpp
+    src/ui/controls.hpp
+    src/ui/draw.cpp
+    src/ui/draw.hpp
+    src/ui/dropdown.cpp
+    src/ui/radio.cpp
+    src/ui/section.cpp
+    src/ui/slider.cpp
+    src/ui/text_field.cpp
+    src/ui/text_field.hpp
 )
-source_group("Branding" FILES include/shell/config.hpp)
-source_group("Login" FILES include/shell/login.hpp src/login.cpp)
-source_group("Menu" FILES include/shell/menu.hpp include/shell/options.hpp src/menu.cpp src/pages.cpp)
-source_group("Theme" FILES src/theme.cpp src/theme.hpp)
-source_group("Widgets" FILES src/widgets.cpp src/widgets.hpp)
+
+add_library(menu_shell STATIC ${public_headers} ${shell_sources} "${font_data}")
+source_group("Public" FILES ${public_headers})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" FILES ${shell_sources})
 source_group("Generated" FILES "${font_data}")
 target_compile_features(menu_shell PUBLIC cxx_std_17)
-target_include_directories(menu_shell PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(menu_shell PUBLIC include PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(menu_shell PUBLIC imgui)
 
 if(PROJECT_IS_TOP_LEVEL)
