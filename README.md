@@ -21,17 +21,19 @@ Double-click `preview.cmd` with Visual Studio's C++ desktop and CMake tools inst
 - Tap the arrow to collapse it. Tap the gamepad to reopen after closing.
 - Swipe or scroll inside the menu on short screens.
 
-## Customize
+## Contributor guide
 
-| Edit | File |
+| Change | Where to start |
 | --- | --- |
-| Brand and game | [config.hpp](include/shell/config.hpp) |
-| Login layout | [login.cpp](src/login.cpp) |
-| Colors and icons | [theme.hpp](src/theme.hpp) |
-| Controls on each tab | [pages.cpp](src/pages.cpp) |
-| Initial values | [menu.hpp](include/shell/menu.hpp) |
+| Brand, game name and login visibility | [config.hpp](include/shell/config.hpp) |
+| Login fields and layout | [login.hpp](include/shell/login.hpp) and [login.cpp](src/pages/login.cpp) |
+| Menu API, layout, title bar and tabs | [menu.hpp](include/shell/menu.hpp) and [src/menu](src/menu/) |
+| Tab controls and defaults | [src/pages](src/pages/) and [options.hpp](include/shell/options.hpp) |
+| Colors, icons and fonts | [theme.hpp](src/theme/theme.hpp), [icons.hpp](src/theme/icons.hpp) and [fonts.cpp](src/theme/fonts.cpp) |
+| Shared drawing and controls | [src/ui](src/ui/) |
+| Platform examples and smoke tests | [examples](examples/) and [tests](tests/) |
 
-To add a control, give it a field in `shell::Options` and bind it in `Menu::page()`. Your app can read `menu.options` after `menu.draw()`. Keep app logic outside the rendering code.
+For a new control, define a field in `shell::Options` and bind it in the relevant tab file, such as [settings.cpp](src/pages/settings.cpp). Read `menu.options` after `menu.draw()` and keep app logic outside the rendering code.
 
 ## Mobile examples
 
