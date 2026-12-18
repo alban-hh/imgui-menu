@@ -1,0 +1,85 @@
+#include <shell/menu.hpp>
+
+#include "menu/layout.hpp"
+
+namespace shell {
+
+using namespace ui;
+
+namespace {
+
+constexpr auto windowFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+                             ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollWithMouse |
+                             ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoNav;
+
+void shadow(Rect r) {
+    auto draw = ImGui::GetBackgroundDrawList();
+    for (int i = 1; i <= 10; ++i) {
+        float blur = px(i * 1.5f);
+        draw->AddRectFilled({r.x - blur, r.y + px(5) - blur},
+                            {r.right() + blur, r.y + r.h + px(5) + blur},
+                            IM_COL32(0, 0, 0, 15 - i), px(rounding) + blur);
+    }
+}
+
+bool launcher(Rect bounds) {
+    const bool pressed = hit(bounds, "##Restore");
+    fill(bounds, ImGui::IsItemHovered() ? color::selected : color::header, rounding);
+    symbol(icon::gamepad, bounds.x + bounds.w / 2, bounds.center(), 24, color::accent);
+    return pressed;
+}
+
+}
+
+void Menu::content(float spacing) {
+    updateScroll();
+    if (!showLogin) {
+        page(spacing);
+        contentHeight = ImGui::GetCursorPosY() + px(4);
+    } else if (login.draw(scrolling)) {
+        login = {};
+        showLogin = false;
+        contentHeight = 0;
+    }
+}
+
+void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
+    const auto panel = layout(topLeftInset, bottomRightInset, anchor, contentHeight, showLogin, minimized, open);
+    if (!panel)
+        return;
+
+    const auto& [bounds, travel, top, spacing] = *panel;
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0, 0});
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
+    ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, px(6));
+    ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(0, 0, 0, 0));
+    ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, color::border);
+    ImGui::SetNextWindowPos(bounds.min());
+    ImGui::SetNextWindowSize({bounds.w, bounds.h});
+    ImGui::Begin(open ? "##Menu" : "##Launcher", nullptr, windowFlags);
+    shadow(bounds);
+    if (!open) {
+        open = launcher(bounds);
+    } else {
+        fill(bounds, ImGui::GetColorU32(color::panel, options.opacity / 100.f), rounding);
+        header(travel);
+        ImGui::GetWindowDrawList()->AddRect(bounds.min(), bounds.max(), color::line, px(rounding), 0, px(1));
+        if (!minimized && bounds.h > top) {
+            if (!showLogin)
+                tabs();
+            ImGui::SetCursorScreenPos({bounds.x, bounds.y + top});
+            ImGui::PushID(showLogin ? -1 : static_cast<int>(tab));
+            if (ImGui::BeginChild("Content", {bounds.w, bounds.h - top - px(2)}))
+                content(spacing);
+            ImGui::EndChild();
+            ImGui::PopID();
+        }
+    }
+    ImGui::Dummy({0, 0});
+    ImGui::End();
+    ImGui::PopStyleColor(2);
+    ImGui::PopStyleVar(4);
+}
+
+}

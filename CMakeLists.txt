@@ -11,9 +11,18 @@ set(public_headers
     include/shell/options.hpp
 )
 set(shell_sources
-    src/menu.cpp
-    src/pages.cpp
+    src/menu/header.cpp
+    src/menu/layout.cpp
+    src/menu/layout.hpp
+    src/menu/menu.cpp
+    src/menu/scroll.cpp
+    src/menu/tabs.cpp
+    src/pages/aimbot.cpp
+    src/pages/esp.cpp
     src/pages/login.cpp
+    src/pages/mods.cpp
+    src/pages/pages.hpp
+    src/pages/settings.cpp
     src/theme/fonts.cpp
     src/theme/icons.hpp
     src/theme/theme.hpp
