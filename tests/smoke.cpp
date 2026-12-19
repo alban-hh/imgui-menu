@@ -34,9 +34,17 @@ void checkNavigation(Harness& app, const ImRect& panel) {
     app.gesture({panel.Min.x + panel.GetWidth() / 8, tabY});
     require(app.menu.tab == shell::Tab::ESP, "ESP tap failed");
     if (app.desktop()) {
-        app.gesture({panel.Max.x - 80, panel.Min.y + 185});
-        app.gesture({panel.Max.x - 80, panel.Min.y + 274});
-        require(app.menu.options.boxStyle == 1, "Dropdown selection failed");
+        const float right = panel.Max.x - 12;
+        const float left = right - 185;
+        const auto selectStyle = [&](int row, float x, const char* error) {
+            app.gesture({panel.Max.x - 80, panel.Min.y + 185});
+            app.gesture({x, panel.Min.y + 274 + (row - 1) * 44});
+            require(app.menu.options.boxStyle == row, error);
+        };
+        selectStyle(1, panel.Max.x - 80, "Dropdown selection failed");
+        selectStyle(2, left + 5, "Dropdown left edge missed Filled");
+        selectStyle(0, right - 5, "Dropdown right edge missed Outline");
+        selectStyle(1, left + 5, "Dropdown left edge missed Corners");
     }
     app.gesture({panel.Min.x + panel.GetWidth() * 3 / 8, tabY});
     require(app.menu.tab == shell::Tab::Aimbot, "Aimbot tap failed");
