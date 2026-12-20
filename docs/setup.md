@@ -26,23 +26,45 @@ Open the generated Xcode project and select MenuPreview. For a physical device, 
 
 Tap **Continue** with both fields empty. The [login screen](login.png) is a mockup. It never checks, saves or sends credentials. The mobile examples do not open a software keyboard.
 
-Drag the title bar to move the menu. Tap the arrow to collapse it or the gamepad to reopen it. On short screens, swipe inside the menu to scroll.
+Drag the title bar to move the menu. Tap the arrow to collapse it or the gamepad to reopen it. Swipe up inside a long page to scroll. Swipe across an overflowing tab bar, use the arrows or turn the mouse wheel to reveal more tabs.
 
 ## Editing the UI
 
 | Change | File or folder |
 | --- | --- |
-| Brand, game name and login toggle | [config.hpp](../include/shell/config.hpp) |
+| Brand, game name, colors, login and visible tabs | [config.hpp](../include/shell/config.hpp) |
 | Login layout | [login.cpp](../src/pages/login.cpp) |
-| Tabs and window layout | [src/menu](../src/menu/) |
+| Page order and startup tab | [list.cpp](../src/pages/list.cpp) |
+| Copyable page | [profiles.hpp](../include/shell/profiles.hpp) |
 | Controls on each tab | [src/pages](../src/pages/) |
 | Default values | [options.hpp](../include/shell/options.hpp) |
-| Colors, icons and fonts | [src/theme](../src/theme/) |
-| Shared widgets | [src/ui](../src/ui/) |
+| Icons and fonts | [src/theme](../src/theme/) |
+| Available widgets | [controls.hpp](../include/shell/controls.hpp) |
 
 To skip login, set `showLogin = false` in [config.hpp](../include/shell/config.hpp) and rebuild.
 
-To add a control, give it a field in `shell::Options` and bind it in the tab file. See [settings.cpp](../src/pages/settings.cpp) for an example. Your app can read `menu.options` after `menu.draw()`.
+## Add a page
+
+For a quick example, set `showProfiles = true` in [config.hpp](../include/shell/config.hpp). The [Profiles page](profiles.png) keeps its own preview values in memory. **Reset profile** restores them. Nothing is saved to disk.
+
+For your own page, open [list.cpp](../src/pages/list.cpp). Inside `namespace shell`, above the constructor, write the controls in display order.
+
+```cpp
+void drawDisplay(ui::Controls& ui, Menu& menu) {
+    ui.toggle("Tab icons", menu.options.tabIcons);
+    ui.slider("Opacity", menu.options.opacity, 50, 100, 1, "%.0f%%");
+}
+```
+
+Register it once in the constructor alongside the other pages and rebuild.
+
+```cpp
+addPage("Display", drawDisplay);
+```
+
+For a separate file, copy [profiles.hpp](../include/shell/profiles.hpp), rename the struct to `Display`, and include the new header in `list.cpp`. Register it with `addPage("Display", Display{});` instead. Both approaches work without editing CMake or the tab bar.
+
+In a host app, use `shell::Menu menu(false);` to start with no built-in pages. Call `menu.addPage(...)` once at startup. The first page opens automatically. Use `menu.selectPage("Display")` to switch later. Page names must be unique.
 
 ## Dependencies
 

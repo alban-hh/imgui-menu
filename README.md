@@ -16,18 +16,20 @@
 
 On Windows, run [`preview.cmd`](preview.cmd) and click **Continue** with both fields empty. The login is a mockup. The controls only change the preview.
 
-Drag the title bar to move the menu. In **Settings**, try changing the opacity or locking the menu in place. **Reset defaults** brings it back to the center.
+Drag the title bar to move the menu. When tabs run out of room, swipe the tab bar or tap the arrows. The controls wrap to fit the screen.
 
 **Build guides** · [Windows](docs/setup.md#windows) · [Android](docs/setup.md#android) · [iOS](docs/setup.md#ios)
 
 ## Customize
 
-Change the title in [`config.hpp`](include/shell/config.hpp) and rebuild. Login is on by default. Set `showLogin` to `false` to skip it.
+Edit [`config.hpp`](include/shell/config.hpp) for branding, colors and visible pages. Try these settings and rebuild to skip login and show the [Profiles example](docs/profiles.png).
 
 ```cpp
 inline constexpr char brand[] = "banesito.gg";
 inline constexpr char game[] = "Game Name";
 inline constexpr bool showLogin = false;
+inline constexpr bool showProfiles = true;
+inline constexpr bool tabIcons = true;
 ```
 
-[Tabs](src/menu/tabs.cpp) · [Controls](src/pages/) · [Default values](include/shell/options.hpp) · [Colors and fonts](src/theme/)
+[Add a page](docs/setup.md#add-a-page) · [Page template](include/shell/profiles.hpp) · [Controls](include/shell/controls.hpp) · [Phone layout](docs/compact.png)
