@@ -32,14 +32,15 @@ struct Harness {
     const ImGuiMouseSource source;
 
     Harness(ImVec2 size, ImVec2 start, ImVec2 end, float scale, float density,
-            ImGuiMouseSource source = ImGuiMouseSource_TouchScreen)
+            ImGuiMouseSource source = ImGuiMouseSource_TouchScreen,
+            shell::LayoutMode mode = shell::LayoutMode::Mobile)
         : start(start), end(end), scale(scale), source(source) {
         ImGui::CreateContext();
         auto& io = ImGui::GetIO();
         io.IniFilename = nullptr;
         io.DisplaySize = size;
         io.DisplayFramebufferScale = {density, density};
-        shell::setup(scale);
+        shell::setup(scale, mode);
         require(io.Fonts->Build(), "Font atlas failed");
         frame();
         frame();
