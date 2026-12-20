@@ -6,9 +6,10 @@
 #include <shell/login.hpp>
 #include <shell/options.hpp>
 
+#include <cstddef>
+#include <deque>
 #include <functional>
 #include <string>
-#include <vector>
 
 namespace shell {
 
@@ -21,6 +22,7 @@ public:
     explicit Menu(bool withDefaults = true);
     bool addPage(std::string name, PageDraw draw, std::string glyph = {});
     bool selectPage(const std::string& name);
+    std::size_t pageCount() const { return pages.size(); }
     void resetDefaults();
     void draw(ImVec2 topLeftInset = {}, ImVec2 bottomRightInset = {});
 
@@ -35,7 +37,7 @@ private:
         PageDraw draw;
         std::string glyph;
     };
-    std::vector<Page> pages;
+    std::deque<Page> pages;
     float tabScroll = 0;
     float tabDragStart = 0;
     bool tabDragging = false;

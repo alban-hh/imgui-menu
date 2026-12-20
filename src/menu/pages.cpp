@@ -25,6 +25,7 @@ bool Menu::addPage(std::string name, PageDraw draw, std::string glyph) {
 bool Menu::selectPage(const std::string& name) {
     if (!findPage(name))
         return false;
+    revealedTab.clear();
     if (name != tab) {
         tab = name;
         contentHeight = 0;

@@ -3,6 +3,7 @@
 #include <shell/config.hpp>
 
 void checkPages();
+void checkProfiles();
 void checkFlow();
 
 namespace {
@@ -100,9 +101,24 @@ void exercise(Harness app) {
         checkLogin(app);
     require(!app.menu.showLogin, "Main menu did not open");
     const auto panel = app.centeredPanel();
-    checkNavigation(app, panel);
-    if (app.desktop())
-        checkControls(app, panel);
+    using namespace shell::config;
+    if (app.menu.pageCount() == 4 && showESP && showAimbot && showMods && showSettings && !tabIcons) {
+        checkNavigation(app, panel);
+        if (app.desktop())
+            checkControls(app, panel);
+    } else {
+        const auto checkPage = [&](const char* name, bool enabled) {
+            require(app.menu.selectPage(name) == enabled, name);
+            app.frame();
+            app.frame();
+            visibleWindow();
+        };
+        checkPage("ESP", showESP);
+        checkPage("Aimbot", showAimbot);
+        checkPage("Mods", showMods);
+        checkPage("Settings", showSettings);
+        checkPage("Profiles", showProfiles);
+    }
     checkWindowActions(app);
 }
 }
@@ -110,6 +126,7 @@ void exercise(Harness app) {
 int main() {
     IMGUI_CHECKVERSION();
     checkPages();
+    checkProfiles();
     checkFlow();
     exercise({{900, 600}, {}, {}, 1, 1, ImGuiMouseSource_Mouse});
     exercise({{320, 568}, {}, {}, 1, 2});
