@@ -1,14 +1,12 @@
 #pragma once
 
-#include <shell/options.hpp>
-
-#include "ui/controls.hpp"
+#include <shell/menu.hpp>
 
 namespace shell::pages {
 
-void aimbot(ui::Controls& controls, Options& options);
-void esp(ui::Controls& controls, Options& options);
-void mods(ui::Controls& controls, Options& options);
-void settings(ui::Controls& controls, Options& options, ImVec2& anchor);
+void aimbot(ui::Controls& controls, Menu& menu);
+void esp(ui::Controls& controls, Menu& menu);
+void mods(ui::Controls& controls, Menu& menu);
+void settings(ui::Controls& controls, Menu& menu);
 
 }

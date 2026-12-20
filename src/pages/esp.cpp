@@ -2,7 +2,8 @@
 
 namespace shell::pages {
 
-void esp(ui::Controls& controls, Options& options) {
+void esp(ui::Controls& controls, Menu& menu) {
+    auto& options = menu.options;
     controls.toggle("ESP", options.esp);
     controls.checks({{"Boxes", &options.boxes}, {"Names", &options.names}, {"Health", &options.health}});
     controls.dropdown("Box style", {"Outline", "Corners", "Filled"}, options.boxStyle);

@@ -2,8 +2,13 @@
 
 #include <imgui.h>
 #include <shell/config.hpp>
+#include <shell/controls.hpp>
 #include <shell/login.hpp>
 #include <shell/options.hpp>
+
+#include <functional>
+#include <string>
+#include <vector>
 
 namespace shell {
 
@@ -11,22 +16,44 @@ void setup(float scale = 1.0f);
 
 class Menu {
 public:
+    using PageDraw = std::function<void(ui::Controls&, Menu&)>;
+
+    explicit Menu(bool withDefaults = true);
+    bool addPage(std::string name, PageDraw draw, std::string glyph = {});
+    bool selectPage(const std::string& name);
+    void resetDefaults();
     void draw(ImVec2 topLeftInset = {}, ImVec2 bottomRightInset = {});
 
     Options options;
-    Tab tab = Tab::Aimbot;
+    std::string tab;
     bool open = true;
     bool showLogin = config::showLogin;
 
 private:
+    struct Page {
+        std::string name;
+        PageDraw draw;
+        std::string glyph;
+    };
+    std::vector<Page> pages;
+    float tabScroll = 0;
+    float tabDragStart = 0;
+    bool tabDragging = false;
+    std::string revealedTab;
+    int visibleTabs = 0;
+
     Login login;
     bool minimized = false;
     ImVec2 anchor = {0.5f, 0.5f};
     bool scrolling = false;
+    bool scrollStartedInside = false;
     bool draggingSlider = false;
     float startScroll = 0;
     float contentHeight = 0;
+    ImVec2 lastViewport = {};
+    float previousTravel = -1;
 
+    Page* findPage(const std::string& name);
     void header(ImVec2 travel);
     void tabs();
     void updateScroll();

@@ -2,6 +2,9 @@
 
 #include "menu/layout.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 namespace shell {
 
 using namespace ui;
@@ -44,11 +47,25 @@ void Menu::content(float spacing) {
 }
 
 void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
-    const auto panel = layout(topLeftInset, bottomRightInset, anchor, contentHeight, showLogin, minimized, open);
+    const auto size = ImGui::GetIO().DisplaySize;
+    const ImVec2 viewport{size.x - topLeftInset.x - bottomRightInset.x, size.y - topLeftInset.y - bottomRightInset.y};
+    if (viewport.x != lastViewport.x || viewport.y != lastViewport.y || showLogin) {
+        contentHeight = 0;
+        previousTravel = -1;
+        lastViewport = viewport;
+    }
+    auto panel = layout(topLeftInset, bottomRightInset, anchor, contentHeight, showLogin, minimized, open);
     if (!panel)
         return;
 
-    const auto& [bounds, travel, top, spacing] = *panel;
+    auto& [bounds, travel, top, spacing] = *panel;
+    if (contentHeight > 0) {
+        if (previousTravel >= 0 && travel.y > 0 && travel.y != previousTravel) {
+            anchor.y = std::min(1.f, anchor.y * previousTravel / travel.y);
+            bounds.y = std::round(topLeftInset.y + px(8) + travel.y * anchor.y);
+        }
+        previousTravel = travel.y;
+    }
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0, 0});
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
@@ -69,7 +86,10 @@ void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
             if (!showLogin)
                 tabs();
             ImGui::SetCursorScreenPos({bounds.x, bounds.y + top});
-            ImGui::PushID(showLogin ? -1 : static_cast<int>(tab));
+            if (showLogin)
+                ImGui::PushID(-1);
+            else
+                ImGui::PushID(tab.c_str());
             if (ImGui::BeginChild("Content", {bounds.w, bounds.h - top - px(2)}))
                 content(spacing);
             ImGui::EndChild();

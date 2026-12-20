@@ -6,6 +6,7 @@ include(cmake/embed_fonts.cmake)
 
 set(public_headers
     include/shell/config.hpp
+    include/shell/controls.hpp
     include/shell/login.hpp
     include/shell/menu.hpp
     include/shell/options.hpp
@@ -15,10 +16,12 @@ set(shell_sources
     src/menu/layout.cpp
     src/menu/layout.hpp
     src/menu/menu.cpp
+    src/menu/pages.cpp
     src/menu/scroll.cpp
     src/menu/tabs.cpp
     src/pages/aimbot.cpp
     src/pages/esp.cpp
+    src/pages/list.cpp
     src/pages/login.cpp
     src/pages/mods.cpp
     src/pages/pages.hpp
@@ -58,7 +61,7 @@ if(PROJECT_IS_TOP_LEVEL)
     endif()
     if(NOT CMAKE_CROSSCOMPILING)
         enable_testing()
-        add_executable(MenuTests tests/smoke.cpp tests/harness.hpp)
+        add_executable(MenuTests tests/smoke.cpp tests/harness.hpp tests/pages.cpp tests/flow.cpp)
         target_link_libraries(MenuTests PRIVATE menu_shell)
         add_test(NAME MenuSmoke COMMAND MenuTests)
     endif()

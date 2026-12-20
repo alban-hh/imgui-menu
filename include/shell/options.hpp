@@ -4,7 +4,12 @@
 
 namespace shell {
 
-enum class Tab { ESP, Aimbot, Mods, Settings };
+namespace Tab {
+inline constexpr char ESP[] = "ESP";
+inline constexpr char Aimbot[] = "Aimbot";
+inline constexpr char Mods[] = "Mods";
+inline constexpr char Settings[] = "Settings";
+}
 
 struct Options {
     bool aimbot = true;

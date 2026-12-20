@@ -2,7 +2,8 @@
 
 namespace shell::pages {
 
-void mods(ui::Controls& controls, Options& options) {
+void mods(ui::Controls& controls, Menu& menu) {
+    auto& options = menu.options;
     controls.toggle("Custom crosshair", options.crosshair);
     controls.checks({{"Center dot", &options.centerDot}, {"Outline", &options.outline}});
     controls.choices({"Cross", "Circle", "Dot"}, options.reticle);

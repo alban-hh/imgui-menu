@@ -2,7 +2,8 @@
 
 namespace shell::pages {
 
-void aimbot(ui::Controls& controls, Options& options) {
+void aimbot(ui::Controls& controls, Menu& menu) {
+    auto& options = menu.options;
     controls.toggle("Aimbot", options.aimbot);
     controls.checks({{"Aim lock", &options.aimLock}, {"Show FOV", &options.showFov}, {"Ignore knocked", &options.ignoreKnocked}});
     controls.choices({"Head", "Neck", "Body", "Nearest"}, options.target);
