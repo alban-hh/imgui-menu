@@ -10,6 +10,7 @@ set(public_headers
     include/shell/login.hpp
     include/shell/menu.hpp
     include/shell/options.hpp
+    include/shell/profiles.hpp
 )
 set(shell_sources
     src/menu/header.cpp
