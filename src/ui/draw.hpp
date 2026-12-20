@@ -14,6 +14,7 @@ struct Rect {
 
 float width(ImFont* font, const char* text);
 void label(ImFont* font, const char* text, float x, float centerY, ImU32 color, const char* end = nullptr);
+void labelClipped(ImFont* font, const char* text, float x, float centerY, float maxWidth, ImU32 color);
 void symbol(const char* icon, float x, float centerY, float size, ImU32 color);
 void fill(Rect rect, ImU32 color, float radius = 0, ImDrawFlags corners = 0);
 bool hit(Rect rect, const char* id);

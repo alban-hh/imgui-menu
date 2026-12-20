@@ -33,6 +33,7 @@ set(shell_sources
     src/ui/draw.cpp
     src/ui/draw.hpp
     src/ui/dropdown.cpp
+    src/ui/flow.hpp
     src/ui/radio.cpp
     src/ui/section.cpp
     src/ui/slider.cpp

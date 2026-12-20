@@ -16,7 +16,7 @@ bool Controls::section(const char* title) {
     const float height = std::min(px(30), r.h - px(4));
     fill({r.x, r.center() - height / 2, r.w, height}, ImGui::IsItemHovered() ? color::tint : color::selected, 3);
     symbol(expanded ? icon::down : icon::right, r.x + px(15), r.center(), 13, color::accent);
-    label(theme.bold, title, r.x + px(31), r.center(), color::accent);
+    labelClipped(theme.bold, title, r.x + px(31), r.center(), r.w - px(43), color::accent);
     return expanded;
 }
 

@@ -7,8 +7,23 @@
 namespace shell::ui {
 
 void Controls::slider(const char* title, float& value, float low, float high, float step, const char* format) {
+    if (high <= low || step <= 0)
+        return;
+    char text[64];
+    const auto formatValue = [&](float number) {
+        std::snprintf(text, sizeof text, format, number);
+        return width(theme.bold, text);
+    };
+    const float available = ImGui::GetContentRegionAvail().x - 2 * inset;
+    const float inlineSpace = available - width(theme.body, title) - px(12);
+    const float minimum = std::max(px(104), std::max(formatValue(low), formatValue(high)) + px(20));
+    const bool stacked = inlineSpace < minimum;
+    if (stacked) {
+        const auto heading = row(26);
+        labelClipped(theme.body, title, heading.x, heading.center(), heading.w, color::text);
+    }
     const Rect r = row(36);
-    const float trackWidth = r.w - px(122);
+    const float trackWidth = stacked ? r.w : std::clamp(r.w - px(122), minimum, inlineSpace);
     const float height = std::min(px(28), r.h - px(5));
     const Rect track{r.x, r.center() - height / 2, trackWidth, height};
     const bool tapped = hit({r.x, r.y, trackWidth, r.h}, title);
@@ -27,14 +42,13 @@ void Controls::slider(const char* title, float& value, float low, float high, fl
     fill(track, color::track, 3);
     fill({track.x, track.y, x - track.x + grab, track.h}, color::tint, 3);
 
-    char text[32];
-    std::snprintf(text, sizeof text, format, value);
-    const float textWidth = width(theme.bold, text);
+    const float textWidth = std::min(formatValue(value), track.w - px(8));
     const float center = track.x + track.w / 2;
     const bool behindText = std::abs(x + grab / 2 - center) < textWidth / 2 + px(5);
     fill({x, track.y, grab, track.h}, ImGui::GetColorU32(ink, behindText ? 0.35f : 1.f), 2);
-    label(theme.bold, text, center - textWidth / 2, r.center(), color::white);
-    label(theme.body, title, track.right() + px(12), r.center(), color::text);
+    labelClipped(theme.bold, text, center - textWidth / 2, r.center(), track.w - px(8), color::white);
+    if (!stacked)
+        label(theme.body, title, track.right() + px(12), r.center(), color::text);
 }
 
 }

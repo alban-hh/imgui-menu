@@ -14,6 +14,26 @@ void label(ImFont* font, const char* text, float x, float centerY, ImU32 color, 
     ImGui::GetWindowDrawList()->AddText(font, font->FontSize, pos, color, text, end);
 }
 
+void labelClipped(ImFont* font, const char* text, float x, float centerY, float maxWidth, ImU32 color) {
+    if (maxWidth <= 0)
+        return;
+    if (width(font, text) <= maxWidth) {
+        label(font, text, x, centerY, color);
+        return;
+    }
+
+    const float available = maxWidth - width(font, "...");
+    if (available < 0)
+        return;
+    const char* end;
+    const float prefix = font->CalcTextSizeA(font->FontSize, available, 0, text, nullptr, &end).x;
+    auto draw = ImGui::GetWindowDrawList();
+    draw->PushClipRect({x, draw->GetClipRectMin().y}, {x + maxWidth, draw->GetClipRectMax().y}, true);
+    label(font, text, x, centerY, color, end);
+    label(font, "...", x + prefix, centerY, color);
+    draw->PopClipRect();
+}
+
 void symbol(const char* icon, float x, float centerY, float size, ImU32 color) {
     auto font = theme.symbols;
     const auto extents = font->CalcTextSizeA(px(size), FLT_MAX, 0, icon);

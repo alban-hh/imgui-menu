@@ -6,21 +6,39 @@
 namespace shell::ui {
 
 void Controls::dropdown(const char* title, std::initializer_list<const char*> items, int& index) {
+    if (!items.size())
+        return;
+    index = std::clamp(index, 0, int(items.size()) - 1);
+
+    const float available = ImGui::GetContentRegionAvail().x - 2 * inset;
+    const float inlineSpace = available - width(theme.body, title) - px(12);
+    float minimum = px(108);
+    for (const char* option : items)
+        minimum = std::max(minimum, width(theme.bold, option) + px(44));
+    const bool stacked = inlineSpace < minimum;
+    if (stacked) {
+        const auto heading = row(26);
+        labelClipped(theme.body, title, heading.x, heading.center(), heading.w, color::text);
+    }
     const auto r = row(42);
-    const float size = std::min(r.w * 0.55f, px(185));
+    const float size = stacked ? r.w : std::clamp(std::min(r.w * 0.55f, px(185)), minimum, inlineSpace);
     const Rect box{r.right() - size, r.center() - px(15), size, px(30)};
-    label(theme.body, title, r.x, r.center(), color::text);
+    if (!stacked)
+        label(theme.body, title, r.x, r.center(), color::text);
     if (hit(r, title) && !swiping)
         ImGui::OpenPopup(title);
     fill(box, ImGui::IsItemHovered() ? color::tint : color::track, 3);
-    label(theme.bold, items.begin()[index], box.x + px(12), r.center(), color::accent);
+    labelClipped(theme.bold, items.begin()[index], box.x + px(12), r.center(), size - px(44), color::accent);
     symbol(icon::down, r.right() - px(18), r.center(), 13, color::secondary);
+
     const float padding = px(2);
     const float rowHeight = px(44);
-    const float height = rowHeight * items.size() + 2 * padding;
+    const float margin = px(8);
+    const float bottom = ImGui::GetIO().DisplaySize.y - margin;
+    const float height = std::min(rowHeight * items.size() + 2 * padding, bottom - margin);
     float y = box.y + box.h + px(4);
-    if (y + height > ImGui::GetIO().DisplaySize.y - px(8))
-        y = std::max(px(8), box.y - height - px(4));
+    if (y + height > bottom)
+        y = std::max(margin, box.y - height - px(4));
     ImGui::SetNextWindowSize({size, height});
     ImGui::SetNextWindowPos({box.x, y});
     ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, px(3));
@@ -30,7 +48,7 @@ void Controls::dropdown(const char* title, std::initializer_list<const char*> it
     ImGui::PushStyleColor(ImGuiCol_Header, color::selected);
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, color::tint);
     ImGui::PushStyleColor(ImGuiCol_HeaderActive, color::tint);
-    if (ImGui::BeginPopup(title, ImGuiWindowFlags_NoScrollbar)) {
+    if (ImGui::BeginPopup(title)) {
         const float left = ImGui::GetWindowPos().x;
         int i = 0;
         for (const char* option : items) {
@@ -39,9 +57,11 @@ void Controls::dropdown(const char* title, std::initializer_list<const char*> it
             if (ImGui::Selectable("##Option", index == i, 0, {0, rowHeight}))
                 index = i;
             const float center = ImGui::GetItemRectMin().y + rowHeight / 2;
-            label(theme.body, option, left + px(12), center, index == i ? color::accent : color::text);
+            const float right = ImGui::GetItemRectMax().x + padding;
+            labelClipped(theme.body, option, left + px(12), center, right - left - px(44),
+                         index == i ? color::accent : color::text);
             if (index == i)
-                symbol(icon::check, left + size - px(18), center, 14, color::accent);
+                symbol(icon::check, right - px(18), center, 14, color::accent);
             ImGui::PopID();
             ++i;
         }
