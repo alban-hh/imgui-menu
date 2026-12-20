@@ -18,7 +18,7 @@ On Windows, run [`preview.cmd`](preview.cmd) and click **Continue** with both fi
 
 Drag the title bar to move the menu. When tabs run out of room, swipe the tab bar or tap the arrows. The controls wrap to fit the screen.
 
-**Build guides** · [Windows](docs/setup.md#windows) · [Android](docs/setup.md#android) · [iOS](docs/setup.md#ios)
+**[All guides](docs/README.md)** · [Windows](docs/setup.md#windows) · [Android](docs/setup.md#android) · [iOS](docs/setup.md#ios)
 
 ## Customize
 
@@ -32,4 +32,4 @@ inline constexpr bool showProfiles = true;
 inline constexpr bool tabIcons = true;
 ```
 
-[Add a page](docs/setup.md#add-a-page) · [Page template](include/shell/profiles.hpp) · [Controls](include/shell/controls.hpp) · [Phone layout](docs/compact.png)
+[Add a page](docs/pages.md) · [Copy a complete example](docs/controls.md) · [Customize the look](docs/customize.md) · [Use in your app](docs/integration.md)
