@@ -1,5 +1,7 @@
 #pragma once
 
+#include <shell/config.hpp>
+
 namespace shell {
 
 enum class Tab { ESP, Aimbot, Mods, Settings };
@@ -30,8 +32,8 @@ struct Options {
     bool centerDot = true;
     bool outline = false;
 
-    bool tabIcons = false;
-    bool showGame = true;
+    bool tabIcons = config::tabIcons;
+    bool showGame = config::showGame;
     bool lockPosition = false;
     float opacity = 100;
 };
