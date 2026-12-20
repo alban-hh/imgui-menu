@@ -64,4 +64,8 @@ Pass safe area margins in the same units as ImGui's display size. The second pai
 menu.draw({left, top}, {right, bottom});
 ```
 
-For pixel coordinates, the [Windows preview](../examples/windows/main.cpp) passes DPI divided by 96 to `shell::setup`. [Android](../examples/android/main.cpp) uses density divided by 160. [iOS](../examples/ios/MenuController.mm) uses points, sets `DisplayFramebufferScale` and calls `shell::setup()` at its default size.
+The [Windows preview](../examples/windows/main.cpp) calls `shell::setup(dpi / 96.f, shell::LayoutMode::Desktop)` to use [more space on PC](customize.md#change-the-size). Small windows switch to compact spacing automatically.
+
+The default is `shell::LayoutMode::Mobile`. [Android](../examples/android/main.cpp) uses density divided by 160. [iOS](../examples/ios/MenuController.mm) uses points, sets `DisplayFramebufferScale` and calls `shell::setup()` at its default size.
+
+If nothing appears, check the available area after insets. The menu needs at least 256 × 172 units at 1× scale. Draw one menu at a time in the active ImGui context.

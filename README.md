@@ -22,7 +22,7 @@ Drag the title bar to move the menu. When tabs run out of room, swipe the tab ba
 
 ## Customize
 
-Edit [`config.hpp`](include/shell/config.hpp) for branding, colors and visible pages. Try these settings and rebuild to skip login and show the [Profiles example](docs/profiles.png).
+Edit [`config.hpp`](include/shell/config.hpp) for branding, colors and visible pages. Try these settings and rebuild to skip login and show Profiles on [PC](docs/profiles-pc.png) or [mobile](docs/profiles.png).
 
 ```cpp
 inline constexpr char brand[] = "banesito.gg";

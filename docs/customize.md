@@ -44,12 +44,23 @@ The numbers are red, green, blue and opacity. Each runs from 0 to 255. Change `p
 
 ## Change the size
 
+Compare the same Profiles page on [PC](profiles-pc.png) and [mobile](profiles.png). At 1× scale, the PC panel is 568 × 504. On mobile it stays at 468 × 412 when there’s room. Narrower phones [wrap the controls](compact.png).
+
+For PC only, edit these two lines in [config.hpp](../include/shell/config.hpp). The first caps the menu width. The second adds space to each control row.
+
+```cpp
+inline constexpr float desktopWidth = 568;
+inline constexpr float desktopRowPadding = 8;
+```
+
+The Windows preview uses compact spacing below 600 units wide or 540 units tall. If you don't see the extra space, enlarge the window.
+
 | What to adjust | Where |
 | --- | --- |
 | Whole menu | Multiply the existing scale in `shell::setup` by `1.1f` for 10% larger text and controls. On [iOS](../examples/ios/MenuController.mm), use `shell::setup(1.1f)`. See [Windows](../examples/windows/main.cpp) and [Android](../examples/android/main.cpp) for the DPI calculation. |
 | Header, tabs and corners | Edit `headerHeight`, `tabHeight` and `rounding` in [layout.hpp](../src/menu/layout.hpp). |
-| Panel width | In [layout.cpp](../src/menu/layout.cpp), `panelWidth` caps login at 396 units and the menu at 468. |
-| Side padding | Change `inset(px(12))` in [controls.cpp](../src/ui/controls.cpp). [Controls](controls.md) wrap as the available width changes. |
+| Login width | In [layout.cpp](../src/menu/layout.cpp), `px(396, 456)` sets the mobile and desktop widths in that order. |
+| Side padding | Change `inset(px(12, 18))` in [controls.cpp](../src/ui/controls.cpp). The first value is mobile, the second is desktop. |
 
 ## Change the font or add an icon
 

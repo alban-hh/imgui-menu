@@ -10,6 +10,7 @@
 | Change the brand or game name | [Title](customize.md#change-the-title) |
 | Skip login, hide tabs or try Profiles | [Visibility settings](customize.md#skip-login-or-hide-a-tab) |
 | Restyle the menu | [Colors](customize.md#change-the-colors) · [Size](customize.md#change-the-size) · [Fonts and icons](customize.md#change-the-font-or-add-an-icon) |
+| Compare the Profiles layouts | [PC](profiles-pc.png) · [Mobile](profiles.png) |
 | Add a tab in one file | [Display example](pages.md#make-a-display-tab) |
 | Rename, reorder or pick the first tab | [Tab order and names](pages.md#change-the-tabs) |
 | Build a page with its own settings | [Alerts example](controls.md#copy-the-alerts-page) |
