@@ -13,7 +13,9 @@
 
 namespace shell {
 
-void setup(float scale = 1.0f);
+enum class LayoutMode { Mobile, Desktop };
+
+void setup(float scale = 1.0f, LayoutMode mode = LayoutMode::Mobile);
 
 class Menu {
 public:

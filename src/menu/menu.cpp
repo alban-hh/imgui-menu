@@ -49,6 +49,7 @@ void Menu::content(float spacing) {
 void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
     const auto size = ImGui::GetIO().DisplaySize;
     const ImVec2 viewport{size.x - topLeftInset.x - bottomRightInset.x, size.y - topLeftInset.y - bottomRightInset.y};
+    theme.spacious = theme.desktop && viewport.x >= px(600) && viewport.y >= px(540);
     if (viewport.x != lastViewport.x || viewport.y != lastViewport.y || showLogin) {
         contentHeight = 0;
         previousTravel = -1;

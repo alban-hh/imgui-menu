@@ -39,7 +39,7 @@ void Menu::tabs() {
         return;
 
     const auto pos = ImGui::GetWindowPos();
-    const Rect bar{pos.x, pos.y + px(headerHeight), ImGui::GetWindowWidth(), px(tabHeight)};
+    const Rect bar{pos.x, pos.y + headerHeight(), ImGui::GetWindowWidth(), tabHeight()};
     fill(bar, color::surface);
     fill({bar.x, bar.y + bar.h - px(1), bar.w, px(1)}, color::line);
 

@@ -42,13 +42,15 @@ void Menu::resetDefaults() {
 
 void Menu::page(float spacing) {
     if (auto* current = findPage(tab)) {
+        if (ui::theme.spacious)
+            ImGui::Dummy({0, ui::px(6)});
         ui::Controls controls(scrolling, spacing);
         current->draw(controls, *this);
         draggingSlider = controls.isDraggingSlider();
     } else {
         ImGui::TextDisabled("No pages enabled");
     }
-    ImGui::Dummy({0, ui::px(8)});
+    ImGui::Dummy({0, ui::px(8, 14)});
 }
 
 }

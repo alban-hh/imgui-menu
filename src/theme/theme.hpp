@@ -11,6 +11,8 @@ namespace color = config::color;
 
 struct Theme {
     float scale;
+    bool desktop;
+    bool spacious;
     ImFont* body;
     ImFont* bold;
     ImFont* title;
@@ -19,5 +21,6 @@ struct Theme {
 
 inline Theme theme;
 inline float px(float units) { return units * theme.scale; }
+inline float px(float mobile, float desktop) { return px(theme.spacious ? desktop : mobile); }
 
 }

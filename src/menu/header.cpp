@@ -31,7 +31,7 @@ void branding(float x, float y, float end, bool showGame) {
 
 void Menu::header(ImVec2 travel) {
     const auto pos = ImGui::GetWindowPos();
-    Rect bar{pos.x, pos.y, ImGui::GetWindowWidth(), px(headerHeight)};
+    Rect bar{pos.x, pos.y, ImGui::GetWindowWidth(), headerHeight()};
     fill(bar, color::header, rounding, minimized ? ImDrawFlags_RoundCornersAll : ImDrawFlags_RoundCornersTop);
     const float titleEnd = bar.right() - bar.h;
     const float titleStart = bar.x + bar.h;

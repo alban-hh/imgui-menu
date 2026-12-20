@@ -63,7 +63,7 @@ bool preview(HWND window, UINT dpi, int show) {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui::GetIO().IniFilename = nullptr;
-    shell::setup(dpi / 96.f);
+    shell::setup(dpi / 96.f, shell::LayoutMode::Desktop);
     const bool platform = ImGui_ImplWin32_Init(window);
     const bool graphics = platform && renderer.initImGui();
     bool success = false;

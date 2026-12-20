@@ -18,6 +18,9 @@ inline constexpr bool showMods = true;
 inline constexpr bool showProfiles = false;
 inline constexpr bool showSettings = true;
 
+inline constexpr float desktopWidth = 568;
+inline constexpr float desktopRowPadding = 8;
+
 namespace color {
 
 inline constexpr auto accent = IM_COL32(138, 211, 255, 255);

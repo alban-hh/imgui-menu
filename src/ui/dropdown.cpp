@@ -11,7 +11,7 @@ void Controls::dropdown(const char* title, std::initializer_list<const char*> it
     index = std::clamp(index, 0, int(items.size()) - 1);
 
     const float available = ImGui::GetContentRegionAvail().x - 2 * inset;
-    const float inlineSpace = available - width(theme.body, title) - px(12);
+    const float inlineSpace = available - width(theme.body, title) - px(12, 16);
     float minimum = px(108);
     for (const char* option : items)
         minimum = std::max(minimum, width(theme.bold, option) + px(44));
@@ -21,8 +21,9 @@ void Controls::dropdown(const char* title, std::initializer_list<const char*> it
         labelClipped(theme.body, title, heading.x, heading.center(), heading.w, color::text);
     }
     const auto r = row(42);
-    const float size = stacked ? r.w : std::clamp(std::min(r.w * 0.55f, px(185)), minimum, inlineSpace);
-    const Rect box{r.right() - size, r.center() - px(15), size, px(30)};
+    const float size = stacked ? r.w : std::clamp(std::min(r.w * 0.55f, px(185, 216)), minimum, inlineSpace);
+    const float boxHeight = px(30, 34);
+    const Rect box{r.right() - size, r.center() - boxHeight / 2, size, boxHeight};
     if (!stacked)
         label(theme.body, title, r.x, r.center(), color::text);
     if (hit(r, title) && !swiping)

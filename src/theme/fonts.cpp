@@ -7,9 +7,10 @@
 
 namespace shell {
 
-void setup(float scale) {
+void setup(float scale, LayoutMode mode) {
     ImGuiIO& io = ImGui::GetIO();
     ui::theme.scale = std::max(scale, 0.5f);
+    ui::theme.desktop = mode == LayoutMode::Desktop;
     ImFontConfig config;
     config.FontDataOwnedByAtlas = false;
     config.RasterizerDensity = std::max(io.DisplayFramebufferScale.x, 1.0f);

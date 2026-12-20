@@ -6,8 +6,8 @@
 
 namespace shell::ui {
 
-inline constexpr float headerHeight = 44;
-inline constexpr float tabHeight = 40;
+inline float headerHeight() { return px(44, 52); }
+inline float tabHeight() { return px(40, 48); }
 inline constexpr float rounding = 6;
 
 struct Layout {

@@ -14,16 +14,16 @@ std::optional<Layout> layout(ImVec2 topLeftInset, ImVec2 bottomRightInset, ImVec
     if (w < px(240) || h < px(156))
         return std::nullopt;
 
-    const float panelWidth = std::min(w, px(showLogin ? 396 : 468));
-    const float top = px(headerHeight + (showLogin ? 0 : tabHeight));
-    const float idealHeight = px(showLogin ? 304 : 396);
+    const float panelWidth = std::min(w, showLogin ? px(396, 456) : px(468, config::desktopWidth));
+    const float top = headerHeight() + (showLogin ? 0 : tabHeight());
+    const float idealHeight = showLogin ? px(304, 352) : px(396, 488);
     const float preferred = !showLogin && contentHeight > 0 ? top + contentHeight : idealHeight;
     const float panelHeight = std::min({h, preferred, px(520)});
     const float spacing = std::clamp((h - top - px(12)) / (idealHeight - top - px(12)), 0.81f, 1.f);
     const ImVec2 travel(w - panelWidth, h - panelHeight);
     const float x = std::round(topLeftInset.x + gap + travel.x * anchor.x);
     const float y = std::round(topLeftInset.y + gap + travel.y * anchor.y);
-    Rect bounds{x, y, panelWidth, minimized ? px(headerHeight) : panelHeight};
+    Rect bounds{x, y, panelWidth, minimized ? headerHeight() : panelHeight};
     if (!open)
         bounds = {x, y, px(48), px(48)};
 

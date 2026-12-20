@@ -7,7 +7,8 @@ namespace shell::ui {
 bool Controls::button(const char* title, const char* glyph) {
     const auto r = row(44);
     bool pressed = hit(r, title);
-    fill({r.x, r.center() - px(17), r.w, px(34)}, ImGui::IsItemHovered() ? color::hover : color::accent, 3);
+    const float height = px(34, 38);
+    fill({r.x, r.center() - height / 2, r.w, height}, ImGui::IsItemHovered() ? color::hover : color::accent, 3);
     const float extra = glyph ? px(22) : 0.f;
     const float available = r.w - px(24) - extra;
     const float x = r.x + (r.w - std::min(width(theme.bold, title), available) - extra) / 2;

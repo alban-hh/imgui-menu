@@ -6,14 +6,15 @@ namespace shell::ui {
 
 void textField(const char* title, char* value, std::size_t capacity, bool* reveal) {
     ImGui::PushFont(theme.body);
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {px(10), px(11)});
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {px(10, 12), px(11, 13)});
     ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0, 0, 0, 0));
     ImGui::PushStyleColor(ImGuiCol_Text, color::text);
     ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, color::tint);
 
     const auto pos = ImGui::GetCursorScreenPos();
     const float w = ImGui::GetContentRegionAvail().x;
-    const Rect box{pos.x + px(12), pos.y + px(24), w - px(24), px(40)};
+    const float inset = px(12, 18);
+    const Rect box{pos.x + inset, pos.y + px(24, 28), w - 2 * inset, px(40, 44)};
     label(theme.body, title, box.x, pos.y + px(10), color::text);
     fill(box, color::track, 3);
 
@@ -33,7 +34,7 @@ void textField(const char* title, char* value, std::size_t capacity, bool* revea
     }
     ImGui::PopID();
     ImGui::SetCursorScreenPos(pos);
-    ImGui::Dummy({w, px(68)});
+    ImGui::Dummy({w, px(68, 80)});
 
     ImGui::PopStyleColor(3);
     ImGui::PopStyleVar();
