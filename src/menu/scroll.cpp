@@ -15,7 +15,6 @@ void Menu::updateScroll() {
     }
     const auto drag = ImGui::GetMouseDragDelta(0, ui::px(5));
     if (scrollStartedInside && ImGui::GetScrollMaxY() > 0 && !draggingSlider &&
-        ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem) &&
         std::abs(drag.y) > std::abs(drag.x))
         scrolling = true;
     if (scrolling && ImGui::IsMouseDown(0))

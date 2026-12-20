@@ -41,10 +41,15 @@ FlowRow fitRow(Rect row, int first, int count, Label title, bool even = false) {
         widest = std::max(widest, w);
     }
 
+    if (end - first >= 3 && count - end == 1 &&
+        optionWidth(title(end - 1)) + gap + optionWidth(title(end)) <= row.w) {
+        total -= optionWidth(title(--end));
+    }
     const int cells = end - first;
     const float cellWidth = row.w / cells;
     const float space = cells > 1 ? (row.w - total) / (cells - 1) : 0;
-    return {row, end, space, even && widest + gap <= cellWidth ? cellWidth : 0};
+    const bool grid = even || first > 0 || end < count;
+    return {row, end, space, grid && widest + gap <= cellWidth ? cellWidth : 0};
 }
 
 }

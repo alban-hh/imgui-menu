@@ -14,9 +14,11 @@ void checkFlow() {
     bool sound = false, badges = false, notifications = false;
     int layout = 0, style = 99;
     float opacity = 1;
-    ImVec2 lastCheck, lastChoice;
+    ImVec2 lastCheck, lastChoice, sliderPoint;
+    float scrollY = 0;
 
     app.menu.addPage("Test", [&](shell::ui::Controls& ui, shell::Menu&) {
+        scrollY = ImGui::GetScrollY();
         float y = ImGui::GetCursorPosY();
         const auto height = [&] {
             const float start = y;
@@ -36,6 +38,9 @@ void checkFlow() {
         lastChoice = ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()).GetCenter();
         rows.choices = height();
         ui.slider("Background transparency", opacity, 0, 1, 0.1f, "%.1f");
+        sliderPoint = ImGui::GetItemRectMin();
+        sliderPoint.x += 16;
+        sliderPoint.y += 10;
         rows.slider = height();
         ui.dropdown("Preferred notification style", {"Round", "Square"}, style);
         rows.dropdown = height();
@@ -57,4 +62,13 @@ void checkFlow() {
     app.gesture(lastChoice);
     require(notifications && !sound && !badges, "Wrapped checkbox tap missed");
     require(layout == 2, "Wrapped radio tap missed");
+
+    ImGui::GetIO().DisplaySize = {280, 282};
+    app.frame();
+    app.frame();
+    require(test::visibleWindow().Contains(sliderPoint), "Slider not visible before swipe");
+    const float before = opacity;
+    app.gesture(sliderPoint, {0, -190});
+    require(scrollY > 0, "Swipe past the header did not scroll the page");
+    require(opacity == before, "A vertical swipe changed the slider");
 }
