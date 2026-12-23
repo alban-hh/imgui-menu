@@ -14,6 +14,8 @@ inline constexpr bool showGame = true;
 
 The header colors the last dot and everything after it, so `.gg` gets the accent color. Set `showGame` to `false` for just the brand. If the game name disappears on a small screen, try a shorter title. The [header](../src/menu/header.cpp) hides the game name when space runs out.
 
+On Windows the same two names become the window title, and the styled version sits above the login form.
+
 ## Skip login or hide a tab
 
 | To do this | Change in `config.hpp` |
@@ -21,7 +23,7 @@ The header colors the last dot and everything after it, so `.gg` gets the accent
 | Open straight to the menu | `showLogin = false` |
 | Show the [Profiles example](profiles.png) | `showProfiles = true` |
 | Hide a built-in page | Set `showESP`, `showAimbot`, `showMods` or `showSettings` to `false` |
-| Show icons beside tab names | `tabIcons = true` |
+| Show icons beside tab names | `tabIcons = true`. The PC sidebar always shows them. |
 
 Try **Show tab icons** or **Show game name** in **Settings** before editing the file. These changes last for the current run. **Reset defaults** restores the values from [options.hpp](../include/shell/options.hpp) and centers the menu.
 
@@ -40,27 +42,51 @@ inline constexpr auto tint = IM_COL32(45, 91, 77, 255);
 inline constexpr auto selected = IM_COL32(35, 58, 51, 255);
 ```
 
-The numbers are red, green, blue and opacity. Each runs from 0 to 255. Change `panel` for the background, `header` for the title bar and `track` for input boxes and slider tracks.
+The numbers are red, green, blue and opacity. Each runs from 0 to 255. Change `panel` for the background, `header` for the title bar and `track` for input boxes and slider tracks. `surface` covers the tab bar, the PC sidebar and dropdown lists.
+
+The Windows title bar takes `header`, `text` and `line` from the same list, so it follows your colors without extra work.
+
+## Change the PC window
+
+On Windows the menu [fills its own window](window.png). These four lines in [config.hpp](../include/shell/config.hpp) set its shape at 1× scale.
+
+```cpp
+inline constexpr float windowWidth = 940;
+inline constexpr float windowHeight = 600;
+inline constexpr float sidebarWidth = 216;
+inline constexpr float contentWidth = 720;
+```
+
+| To | Change |
+| --- | --- |
+| Open the window bigger or smaller | `windowWidth` and `windowHeight`. You can still resize it by hand. |
+| Make the sidebar wider or narrower | `sidebarWidth` |
+| Put the tabs on top instead | `sidebarWidth = 0` |
+| Let rows stretch further in a wide window | `contentWidth`. Rows stop growing there, so fields stay close to their labels. Past that, the sidebar and the page stay together in the middle of the window. |
+| Swap the window and taskbar icon | Replace [menu.ico](../examples/windows/menu.ico) with your own `.ico`. |
+| Start at a different scale | Set `menuScale` in [options.hpp](../include/shell/options.hpp). `125` means 125%. |
+
+At 1× scale the window never goes below 420 × 360. To change that, edit `smallestWidth` and `smallestHeight` at the top of [main.cpp](../examples/windows/main.cpp).
 
 ## Change the size
 
-Compare the same Profiles page on [PC](profiles-pc.png) and [mobile](profiles.png). At 1× scale, the PC panel is 568 × 504. On mobile it stays at 468 × 412 when there’s room. Narrower phones [wrap the controls](compact.png).
+Compare the same Profiles page on [PC](profiles-pc.png) and [mobile](profiles.png). On mobile the panel stays at 468 × 412 at 1× scale when there’s room. Narrower phones [wrap the controls](compact.png).
 
-For PC only, edit these two lines in [config.hpp](../include/shell/config.hpp). The first caps the menu width. The second adds space to each control row.
+For PC only, edit these two lines in [config.hpp](../include/shell/config.hpp). The first caps the width of the [floating PC panel](integration.md#fit-the-screen). The second adds space to each control row, in the window too.
 
 ```cpp
 inline constexpr float desktopWidth = 568;
 inline constexpr float desktopRowPadding = 8;
 ```
 
-The Windows preview uses compact spacing below 600 units wide or 540 units tall. If you don't see the extra space, enlarge the window.
+PC layouts use compact spacing below 600 units wide or 540 units tall. If you don't see the extra space, enlarge the window.
 
 | What to adjust | Where |
 | --- | --- |
-| Whole menu | Multiply the existing scale in `shell::setup` by `1.1f` for 10% larger text and controls. On [iOS](../examples/ios/MenuController.mm), use `shell::setup(1.1f)`. See [Windows](../examples/windows/main.cpp) and [Android](../examples/android/main.cpp) for the DPI calculation. |
+| Whole menu | On Windows, drag **Settings → Menu scale**. Elsewhere, multiply the existing scale in `shell::setup` by `1.1f` for 10% larger text and controls. On [iOS](../examples/ios/MenuController.mm), use `shell::setup(1.1f)`. See [Windows](../examples/windows/main.cpp) and [Android](../examples/android/main.cpp) for the DPI calculation. |
 | Header, tabs and corners | Edit `headerHeight`, `tabHeight` and `rounding` in [layout.hpp](../src/menu/layout.hpp). |
 | Login width | In [layout.cpp](../src/menu/layout.cpp), `px(396, 456)` sets the mobile and desktop widths in that order. |
-| Side padding | Change `inset(px(12, 18))` in [controls.cpp](../src/ui/controls.cpp). The first value is mobile, the second is desktop. |
+| Side padding | Change `px(12, 18)` in [controls.cpp](../src/ui/controls.cpp). The first value is mobile, the second is desktop. Beside the sidebar it's `px(28)`. |
 
 ## Change the font or add an icon
 

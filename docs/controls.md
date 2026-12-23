@@ -57,6 +57,8 @@ In [list.cpp](../src/pages/list.cpp), add `#include <shell/alerts.hpp>` with the
 
 For **Duration**, the slider moves from 1 to 10 in half-second steps. `"%.1f s"` displays `3.0 s`. Use `"%.0f%%"` for a whole percentage. Keep the step positive and the maximum above the minimum.
 
+The same code works everywhere. In a [PC window](window.png) the shell lays the rows out for a mouse. `toggle` becomes a switch at the right edge, sliders and dropdowns line up in one column on the right and a button takes only the width it needs.
+
 ## Keep values between frames
 
 The draw function runs every frame. Put a page's private values above `operator()`, as in **Alerts**. A local `bool` inside the function would start over every frame.

@@ -8,7 +8,9 @@
   <img alt="CMake 3.22+" src="https://img.shields.io/badge/CMake-3.22%2B-84D4FF?logo=cmake&amp;logoColor=84D4FF&amp;labelColor=2E3035">
 </p>
 
-| Menu | Optional login |
+![The menu filling its own Windows window, with the tabs in a sidebar](docs/window.png)
+
+| Mobile menu | Optional login |
 | :---: | :---: |
 | ![Charcoal menu with light blue controls](docs/menu.png) | ![Login preview with empty fields](docs/login.png) |
 
@@ -16,7 +18,9 @@
 
 On Windows, run [`preview.cmd`](preview.cmd) and click **Continue** with both fields empty. The login is a mockup. The controls only change the preview.
 
-Drag the title bar to move the menu. When tabs run out of room, swipe the tab bar or tap the arrows. The controls wrap to fit the screen.
+On PC the menu is the window. Move, minimize, maximize and close it with the Windows title bar, pick a page in the sidebar and resize the window as you like. The layout follows, and **Settings → Menu scale** makes everything bigger or smaller.
+
+On a phone, drag the menu's title bar to move it. When tabs run out of room, swipe the tab bar or tap the arrows. The controls wrap to fit the screen.
 
 **[All guides](docs/README.md)** · [Windows](docs/setup.md#windows) · [Android](docs/setup.md#android) · [iOS](docs/setup.md#ios)
 

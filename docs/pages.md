@@ -26,7 +26,7 @@ void drawDisplay(ui::Controls& ui, Menu& menu) {
 
 **3. Rebuild.** Open **Display** and drag **Opacity**. If the tab is offscreen, swipe the tab bar or tap the right arrow.
 
-That's the full change. The tab bar, spacing and scrolling come from the shell.
+That's the full change. The tab bar, the PC sidebar, spacing and scrolling come from the shell.
 
 ## Change the tabs
 
@@ -37,7 +37,7 @@ That's the full change. The tab bar, spacing and scrolling come from the shell.
 | Open Display first | Replace the final `selectPage(Tab::Aimbot);` with `selectPage("Display");`. |
 | Rename Display | Change the string in `addPage` and any matching `selectPage` calls. |
 | Rename a built-in tab | Edit its string in [options.hpp](../include/shell/options.hpp). Update any tests that use the old name. |
-| Give Display an icon | Use `addPage("Display", drawDisplay, ui::icon::eye);` and enable **Show tab icons** in Settings. |
+| Give Display an icon | Use `addPage("Display", drawDisplay, ui::icon::eye);` and enable **Show tab icons** in Settings. The PC sidebar shows it right away. |
 | Remove Display | Delete the registration and function. Restore the startup selection if you changed it. |
 
 Every tab needs a unique, nonempty name. If the requested startup page is hidden, the first registered page stays selected. If you hide every page, add one of your own.

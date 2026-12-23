@@ -39,6 +39,8 @@ ImGui::Render();
 
 Pass `ImGui::GetDrawData()` to your renderer as usual. Read `menu.options` after drawing. Keep calling `draw()` when `menu.open` is false so the gamepad button can reopen it.
 
+On PC, pressing **Enter** in a login field does the same as **Continue**. On mobile it leaves the form alone, since a soft keyboard often sends it just to close.
+
 ## Start with an empty menu
 
 Replace the default declaration to remove the built-in tabs.
@@ -64,8 +66,37 @@ Pass safe area margins in the same units as ImGui's display size. The second pai
 menu.draw({left, top}, {right, bottom});
 ```
 
-The [Windows preview](../examples/windows/main.cpp) calls `shell::setup(dpi / 96.f, shell::LayoutMode::Desktop)` to use [more space on PC](customize.md#change-the-size). Small windows switch to compact spacing automatically.
+The second argument of `shell::setup` picks the layout.
 
-The default is `shell::LayoutMode::Mobile`. [Android](../examples/android/main.cpp) uses density divided by 160. [iOS](../examples/ios/MenuController.mm) uses points, sets `DisplayFramebufferScale` and calls `shell::setup()` at its default size.
+| Layout | Use it when | What you get |
+| --- | --- | --- |
+| `LayoutMode::Mobile` | The menu floats over a phone or tablet screen. This is the default. | A centered panel with its own title bar and touch-sized rows. |
+| `LayoutMode::Desktop` | The menu floats over a PC game or another app's frame. | The same panel with [more room](customize.md#change-the-size). Drag it by the title bar. |
+| `LayoutMode::Window` | The menu has a PC window to itself. | The menu fills the frame, with a sidebar and no title bar of its own. Your window keeps its normal title bar and buttons. |
+
+[Android](../examples/android/main.cpp) uses density divided by 160. [iOS](../examples/ios/MenuController.mm) uses points, sets `DisplayFramebufferScale` and calls `shell::setup()` at its default size. Small PC windows switch to compact spacing automatically.
 
 If nothing appears, check the available area after insets. The menu needs at least 256 × 172 units at 1× scale. Draw one menu at a time in the active ImGui context.
+
+## Give the menu its own window
+
+The [Windows preview](../examples/windows/main.cpp) is a complete example. It makes an ordinary resizable window, calls `shell::setup(scale, shell::LayoutMode::Window)` and draws the menu every frame. Copy the file and swap [the renderer](../examples/windows/renderer.cpp) if you don't use Direct3D 11.
+
+Three settings act on the window, so the shell leaves them to you. Read them after `draw()`, as `apply()` does in the preview.
+
+| Setting | What the preview does |
+| --- | --- |
+| `options.opacity` | Makes the whole window see-through with `SetLayeredWindowAttributes`. |
+| `options.alwaysOnTop` | Moves the window to `HWND_TOPMOST` and back. |
+| `options.menuScale` | Multiplies the scale, rebuilds the fonts and resizes the window to match. |
+
+`menu.open` stays true in this layout. The window's own buttons minimize and close it.
+
+To change the scale while running, as the preview does when the window moves to a monitor with different scaling, rebuild the fonts between two frames.
+
+```cpp
+ImGui::GetIO().Fonts->Clear();
+shell::setup(newScale, shell::LayoutMode::Window);
+```
+
+Then ask your renderer backend to recreate its font texture. With Direct3D 11, that's `ImGui_ImplDX11_InvalidateDeviceObjects()`.
