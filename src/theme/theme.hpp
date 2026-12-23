@@ -12,7 +12,9 @@ namespace color = config::color;
 struct Theme {
     float scale;
     bool desktop;
+    bool window;
     bool spacious;
+    bool sidebar;
     ImFont* body;
     ImFont* bold;
     ImFont* title;

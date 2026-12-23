@@ -18,12 +18,13 @@ bool Login::draw(bool swiping) {
     label(theme.body, note, pos.x + w - inset - width(theme.body, note), y, color::secondary);
     ImGui::Dummy({w, px(41, 48)});
 
-    textField("Username", username, sizeof username);
-    textField("Password", password, sizeof password, &reveal);
+    bool entered = textField("Username", username, sizeof username);
+    entered |= textField("Password", password, sizeof password, &reveal);
 
     fill({pos.x + inset, pos.y + px(190, 223), w - 2 * inset, px(1)}, color::line);
     ImGui::Dummy({w, px(26, 32)});
-    return Controls(swiping, 1).button("Continue");
+    // ne telefon Enter vetem mbyll tastieren
+    return Controls(swiping, 1).button("Continue") || (entered && theme.desktop);
 }
 
 }

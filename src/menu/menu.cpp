@@ -46,17 +46,31 @@ void Menu::content(float spacing) {
     }
 }
 
+void Menu::body(Rect area, float spacing) {
+    ImGui::SetCursorScreenPos(area.min());
+    if (showLogin)
+        ImGui::PushID(-1);
+    else
+        ImGui::PushID(tab.c_str());
+    if (ImGui::BeginChild("Content", {area.w, area.h}))
+        content(spacing);
+    ImGui::EndChild();
+    ImGui::PopID();
+}
+
 void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
     const auto size = ImGui::GetIO().DisplaySize;
     const ImVec2 viewport{size.x - topLeftInset.x - bottomRightInset.x, size.y - topLeftInset.y - bottomRightInset.y};
     theme.spacious = theme.desktop && viewport.x >= px(600) && viewport.y >= px(540);
+    theme.sidebar = theme.window && !showLogin && config::sidebarWidth > 0 &&
+                    viewport.x >= px(config::sidebarWidth + 424);
     if (viewport.x != lastViewport.x || viewport.y != lastViewport.y || showLogin) {
         contentHeight = 0;
         previousTravel = -1;
         lastViewport = viewport;
     }
     auto panel = layout(topLeftInset, bottomRightInset, anchor, contentHeight, showLogin, minimized, open);
-    if (!panel)
+    if (!panel || (theme.window && !open))
         return;
 
     auto& [bounds, travel, top, spacing] = *panel;
@@ -76,25 +90,20 @@ void Menu::draw(ImVec2 topLeftInset, ImVec2 bottomRightInset) {
     ImGui::SetNextWindowPos(bounds.min());
     ImGui::SetNextWindowSize({bounds.w, bounds.h});
     ImGui::Begin(open ? "##Menu" : "##Launcher", nullptr, windowFlags);
-    shadow(bounds);
-    if (!open) {
+    if (theme.window) {
+        window(bounds);
+    } else if (!open) {
+        shadow(bounds);
         open = launcher(bounds);
     } else {
+        shadow(bounds);
         fill(bounds, ImGui::GetColorU32(color::panel, options.opacity / 100.f), rounding);
         header(travel);
         ImGui::GetWindowDrawList()->AddRect(bounds.min(), bounds.max(), color::line, px(rounding), 0, px(1));
         if (!minimized && bounds.h > top) {
             if (!showLogin)
-                tabs();
-            ImGui::SetCursorScreenPos({bounds.x, bounds.y + top});
-            if (showLogin)
-                ImGui::PushID(-1);
-            else
-                ImGui::PushID(tab.c_str());
-            if (ImGui::BeginChild("Content", {bounds.w, bounds.h - top - px(2)}))
-                content(spacing);
-            ImGui::EndChild();
-            ImGui::PopID();
+                tabs(headerHeight());
+            body({bounds.x, bounds.y + top, bounds.w, bounds.h - top - px(2)}, spacing);
         }
     }
     ImGui::Dummy({0, 0});

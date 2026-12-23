@@ -1,5 +1,6 @@
 #include "ui/draw.hpp"
 
+#include <algorithm>
 #include <cfloat>
 #include <cmath>
 
@@ -53,6 +54,21 @@ bool hit(Rect rect, const char* id) {
         ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     ImGui::SetCursorScreenPos(cursor);
     return pressed;
+}
+
+// ndjek itemin e fundit, slot ndan dy animime mbi te njejtin item
+float ease(bool on, int slot) {
+    float& value = *ImGui::GetStateStorage()->GetFloatRef(ImGui::GetItemID() + 1 + slot, on ? 1.f : 0.f);
+    const float step = ImGui::GetIO().DeltaTime / 0.12f;
+    value = std::clamp(value + (on ? step : -step), 0.f, 1.f);
+    return value * value * (3 - 2 * value);
+}
+
+ImU32 mix(ImU32 from, ImU32 to, float amount) {
+    const ImVec4 a = ImGui::ColorConvertU32ToFloat4(from);
+    const ImVec4 b = ImGui::ColorConvertU32ToFloat4(to);
+    return ImGui::ColorConvertFloat4ToU32({a.x + (b.x - a.x) * amount, a.y + (b.y - a.y) * amount,
+                                           a.z + (b.z - a.z) * amount, a.w + (b.w - a.w) * amount});
 }
 
 }

@@ -23,6 +23,7 @@ public:
 private:
     bool sliderActive = false;
     Rect row(float height);
+    float span() const;
     bool swiping;
     float spacing;
     float inset;

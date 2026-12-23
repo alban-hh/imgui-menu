@@ -4,7 +4,7 @@
 
 namespace shell::ui {
 
-void textField(const char* title, char* value, std::size_t capacity, bool* reveal) {
+bool textField(const char* title, char* value, std::size_t capacity, bool* reveal) {
     ImGui::PushFont(theme.body);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {px(10, 12), px(11, 13)});
     ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0, 0, 0, 0));
@@ -22,7 +22,8 @@ void textField(const char* title, char* value, std::size_t capacity, bool* revea
     ImGui::SetCursorScreenPos(box.min());
     ImGui::SetNextItemWidth(box.w - (reveal ? px(44) : 0));
     const bool masked = reveal && !*reveal;
-    ImGui::InputText("##Input", value, capacity, masked ? ImGuiInputTextFlags_Password : 0);
+    const auto flags = ImGuiInputTextFlags_EnterReturnsTrue | (masked ? ImGuiInputTextFlags_Password : 0);
+    const bool entered = ImGui::InputText("##Input", value, capacity, flags);
     const auto stroke = ImGui::IsItemActive() ? color::accent : color::border;
     ImGui::GetWindowDrawList()->AddRect(box.min(), box.max(), stroke, px(3), 0, px(1));
     if (reveal) {
@@ -39,6 +40,7 @@ void textField(const char* title, char* value, std::size_t capacity, bool* revea
     ImGui::PopStyleColor(3);
     ImGui::PopStyleVar();
     ImGui::PopFont();
+    return entered;
 }
 
 }

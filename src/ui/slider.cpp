@@ -14,7 +14,7 @@ void Controls::slider(const char* title, float& value, float low, float high, fl
         std::snprintf(text, sizeof text, format, number);
         return width(theme.bold, text);
     };
-    const float available = ImGui::GetContentRegionAvail().x - 2 * inset;
+    const float available = span();
     const float gap = px(12, 16);
     const float inlineSpace = available - width(theme.body, title) - gap;
     const float minimum = std::max(px(104), std::max(formatValue(low), formatValue(high)) + px(20));
@@ -24,11 +24,13 @@ void Controls::slider(const char* title, float& value, float low, float high, fl
         labelClipped(theme.body, title, heading.x, heading.center(), heading.w, color::text);
     }
     const Rect r = row(36);
-    const float trackWidth = stacked ? r.w : std::clamp(r.w - px(122, 138), minimum, inlineSpace);
+    const bool trailing = theme.window && !stacked;
+    const float trackWidth = stacked ? r.w : std::clamp(trailing ? fieldWidth(r.w) : r.w - px(122, 138), minimum, inlineSpace);
     const float height = std::min(px(28, 32), r.h - px(5));
-    const Rect track{r.x, r.center() - height / 2, trackWidth, height};
-    const bool tapped = hit({r.x, r.y, trackWidth, r.h}, title);
-    const bool dragging = ImGui::IsItemActive() && ImGui::IsMouseDragging(0, px(5));
+    const Rect track{trailing ? r.right() - trackWidth : r.x, r.center() - height / 2, trackWidth, height};
+    const bool tapped = hit({track.x, r.y, trackWidth, r.h}, title);
+    const bool mouse = theme.window && ImGui::GetIO().MouseSource == ImGuiMouseSource_Mouse;
+    const bool dragging = ImGui::IsItemActive() && (mouse || ImGui::IsMouseDragging(0, px(5)));
     // mos e leviz sliderin kur ben scroll
     if (!swiping && (tapped || dragging)) {
         sliderActive |= dragging;
@@ -49,7 +51,7 @@ void Controls::slider(const char* title, float& value, float low, float high, fl
     fill({x, track.y, grab, track.h}, ImGui::GetColorU32(ink, behindText ? 0.35f : 1.f), 2);
     labelClipped(theme.bold, text, center - textWidth / 2, r.center(), track.w - px(8), color::white);
     if (!stacked)
-        label(theme.body, title, track.right() + gap, r.center(), color::text);
+        label(theme.body, title, trailing ? r.x : track.right() + gap, r.center(), color::text);
 }
 
 }

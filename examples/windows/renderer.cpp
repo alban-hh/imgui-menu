@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 #include <backends/imgui_impl_dx11.h>
+#include <shell/config.hpp>
 
 namespace desktop {
 
@@ -28,6 +29,10 @@ bool Renderer::initImGui() {
     return ImGui_ImplDX11_Init(device.Get(), context.Get());
 }
 
+void Renderer::rebuildFonts() {
+    ImGui_ImplDX11_InvalidateDeviceObjects();
+}
+
 bool Renderer::resize(LONG w, LONG h) {
     context->OMSetRenderTargets(0, nullptr, nullptr);
     target.Reset();
@@ -49,7 +54,8 @@ bool Renderer::beginFrame(LONG w, LONG h) {
 }
 
 HRESULT Renderer::present() {
-    constexpr float background[] = {16.f / 255.f, 17.f / 255.f, 19.f / 255.f, 1.f};
+    const ImVec4 panel = ImGui::ColorConvertU32ToFloat4(shell::config::color::panel);
+    const float background[] = {panel.x, panel.y, panel.z, 1.f};
     context->OMSetRenderTargets(1, target.GetAddressOf(), nullptr);
     context->ClearRenderTargetView(target.Get(), background);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());

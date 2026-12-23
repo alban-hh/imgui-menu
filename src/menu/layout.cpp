@@ -8,11 +8,13 @@ namespace shell::ui {
 std::optional<Layout> layout(ImVec2 topLeftInset, ImVec2 bottomRightInset, ImVec2 anchor,
                              float contentHeight, bool showLogin, bool minimized, bool open) {
     const auto& io = ImGui::GetIO();
-    const float gap = px(8);
+    const float gap = theme.window ? 0 : px(8);
     const float w = io.DisplaySize.x - topLeftInset.x - bottomRightInset.x - 2 * gap;
     const float h = io.DisplaySize.y - topLeftInset.y - bottomRightInset.y - 2 * gap;
     if (w < px(240) || h < px(156))
         return std::nullopt;
+    if (theme.window)
+        return Layout{{topLeftInset.x, topLeftInset.y, w, h}, {}, 0, 1};
 
     const float panelWidth = std::min(w, showLogin ? px(396, 456) : px(468, config::desktopWidth));
     const float top = headerHeight() + (showLogin ? 0 : tabHeight());

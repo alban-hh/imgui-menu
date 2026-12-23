@@ -13,7 +13,7 @@
 
 namespace shell {
 
-enum class LayoutMode { Mobile, Desktop };
+enum class LayoutMode { Mobile, Desktop, Window };
 
 void setup(float scale = 1.0f, LayoutMode mode = LayoutMode::Mobile);
 
@@ -59,7 +59,10 @@ private:
 
     Page* findPage(const std::string& name);
     void header(ImVec2 travel);
-    void tabs();
+    void tabs(float top);
+    void sidebar(ui::Rect area);
+    void window(ui::Rect area);
+    void body(ui::Rect area, float spacing);
     void updateScroll();
     void content(float spacing);
     void page(float spacing);

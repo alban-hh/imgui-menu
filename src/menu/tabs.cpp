@@ -34,12 +34,12 @@ void drawTab(Rect r, const char* name, const char* glyph, bool selected, bool ho
 
 }
 
-void Menu::tabs() {
+void Menu::tabs(float top) {
     if (pages.empty())
         return;
 
     const auto pos = ImGui::GetWindowPos();
-    const Rect bar{pos.x, pos.y + headerHeight(), ImGui::GetWindowWidth(), tabHeight()};
+    const Rect bar{pos.x, pos.y + top, ImGui::GetWindowWidth(), tabHeight()};
     fill(bar, color::surface);
     fill({bar.x, bar.y + bar.h - px(1), bar.w, px(1)}, color::line);
 

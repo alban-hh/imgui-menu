@@ -10,7 +10,8 @@ namespace shell {
 void setup(float scale, LayoutMode mode) {
     ImGuiIO& io = ImGui::GetIO();
     ui::theme.scale = std::max(scale, 0.5f);
-    ui::theme.desktop = mode == LayoutMode::Desktop;
+    ui::theme.desktop = mode != LayoutMode::Mobile;
+    ui::theme.window = mode == LayoutMode::Window;
     ImFontConfig config;
     config.FontDataOwnedByAtlas = false;
     config.RasterizerDensity = std::max(io.DisplayFramebufferScale.x, 1.0f);

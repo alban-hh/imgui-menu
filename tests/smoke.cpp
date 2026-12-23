@@ -6,6 +6,7 @@ void checkPages();
 void checkProfiles();
 void checkFlow();
 void checkDesktop();
+void checkWindow();
 
 namespace {
 using namespace test;
@@ -130,6 +131,7 @@ int main() {
     checkProfiles();
     checkFlow();
     checkDesktop();
+    checkWindow();
     exercise({{900, 600}, {}, {}, 1, 1, ImGuiMouseSource_Mouse});
     exercise({{320, 568}, {}, {}, 1, 2});
     exercise({{667, 356}, {}, {}, 1, 2});

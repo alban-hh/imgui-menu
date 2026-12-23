@@ -20,4 +20,7 @@ struct Layout {
 std::optional<Layout> layout(ImVec2 topLeftInset, ImVec2 bottomRightInset, ImVec2 anchor,
                              float contentHeight, bool showLogin, bool minimized, bool open);
 
+float brandWidth(bool showGame);
+void brand(float x, float y, float end, bool showGame);
+
 }

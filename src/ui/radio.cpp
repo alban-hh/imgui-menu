@@ -17,15 +17,14 @@ void Controls::choices(std::initializer_list<const char*> items, int& index) {
             if (hit(item, "##choice") && !swiping)
                 index = i;
             const bool hover = ImGui::IsItemHovered();
+            const float on = ease(index == i);
             ImGui::PopID();
-            const bool selected = index == i;
             const ImVec2 dot{item.x + px(10), item.center()};
             draw->AddCircleFilled(dot, radius, color::track);
-            draw->AddCircle(dot, radius, selected || hover ? color::accent : color::border, 0, px(1.5f));
-            if (selected)
-                draw->AddCircleFilled(dot, radius - px(3), color::accent);
+            draw->AddCircle(dot, radius, hover ? color::accent : mix(color::border, color::accent, on), 0, px(1.5f));
+            draw->AddCircleFilled(dot, (radius - px(3)) * on, color::accent);
             labelClipped(theme.body, title(i), item.x + px(28), item.center(), item.w - px(28),
-                         selected ? color::accent : color::text);
+                         mix(color::text, color::accent, on));
         }
     }
     ImGui::PopID();

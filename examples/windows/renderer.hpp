@@ -10,6 +10,7 @@ class Renderer {
 public:
     bool create(HWND window);
     bool initImGui();
+    void rebuildFonts();
     bool beginFrame(LONG w, LONG h);
     HRESULT present();
     void shutdownImGui();

@@ -10,9 +10,14 @@ namespace shell {
 
 using namespace ui;
 
-namespace {
+namespace ui {
 
-void branding(float x, float y, float end, bool showGame) {
+float brandWidth(bool showGame) {
+    const float w = width(theme.title, config::brand);
+    return showGame ? w + px(28) + width(theme.body, config::game) : w;
+}
+
+void brand(float x, float y, float end, bool showGame) {
     const auto font = theme.title;
     const char* suffix = std::strrchr(config::brand, '.');
     label(font, config::brand, x, y, color::text, suffix);
@@ -55,7 +60,7 @@ void Menu::header(ImVec2 travel) {
     }
 
     ImGui::PushClipRect(bar.min(), {titleEnd, bar.y + bar.h}, true);
-    branding(titleStart - px(3), bar.center(), titleEnd, options.showGame);
+    brand(titleStart - px(3), bar.center(), titleEnd, options.showGame);
     ImGui::PopClipRect();
 
     if (hit({titleEnd, bar.y, bar.h, bar.h}, "##Close")) {

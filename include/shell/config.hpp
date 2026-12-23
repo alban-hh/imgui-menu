@@ -21,6 +21,12 @@ inline constexpr bool showSettings = true;
 inline constexpr float desktopWidth = 568;
 inline constexpr float desktopRowPadding = 8;
 
+// kur menuja mbush dritaren ne pc, sidebarWidth 0 i le tabs siper
+inline constexpr float windowWidth = 940;
+inline constexpr float windowHeight = 600;
+inline constexpr float sidebarWidth = 216;
+inline constexpr float contentWidth = 720;
+
 namespace color {
 
 inline constexpr auto accent = IM_COL32(138, 211, 255, 255);

@@ -18,5 +18,7 @@ void labelClipped(ImFont* font, const char* text, float x, float centerY, float 
 void symbol(const char* icon, float x, float centerY, float size, ImU32 color);
 void fill(Rect rect, ImU32 color, float radius = 0, ImDrawFlags corners = 0);
 bool hit(Rect rect, const char* id);
+float ease(bool on, int slot = 0);
+ImU32 mix(ImU32 from, ImU32 to, float amount);
 
 }

@@ -19,7 +19,9 @@ set(shell_sources
     src/menu/menu.cpp
     src/menu/pages.cpp
     src/menu/scroll.cpp
+    src/menu/sidebar.cpp
     src/menu/tabs.cpp
+    src/menu/window.cpp
     src/pages/aimbot.cpp
     src/pages/esp.cpp
     src/pages/list.cpp
@@ -62,7 +64,7 @@ if(PROJECT_IS_TOP_LEVEL)
     endif()
     if(NOT CMAKE_CROSSCOMPILING)
         enable_testing()
-        add_executable(MenuTests tests/smoke.cpp tests/harness.hpp tests/pages.cpp tests/flow.cpp tests/desktop.cpp)
+        add_executable(MenuTests tests/smoke.cpp tests/harness.hpp tests/pages.cpp tests/flow.cpp tests/desktop.cpp tests/window.cpp)
         target_link_libraries(MenuTests PRIVATE menu_shell)
         add_test(NAME MenuSmoke COMMAND MenuTests)
     endif()

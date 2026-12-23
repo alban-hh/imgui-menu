@@ -4,6 +4,6 @@
 
 namespace shell::ui {
 
-void textField(const char* title, char* value, std::size_t capacity, bool* reveal = nullptr);
+bool textField(const char* title, char* value, std::size_t capacity, bool* reveal = nullptr);
 
 }

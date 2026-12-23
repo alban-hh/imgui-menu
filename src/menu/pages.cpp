@@ -42,8 +42,9 @@ void Menu::resetDefaults() {
 
 void Menu::page(float spacing) {
     if (auto* current = findPage(tab)) {
-        if (ui::theme.spacious)
-            ImGui::Dummy({0, ui::px(6)});
+        // rreshti i pare bie ne nje vije me tabin e pare te sidebarit
+        if (const float top = ui::px(ui::theme.sidebar ? 10 : 0, 6); top > 0)
+            ImGui::Dummy({0, top});
         ui::Controls controls(scrolling, spacing);
         current->draw(controls, *this);
         draggingSlider = controls.isDraggingSlider();
